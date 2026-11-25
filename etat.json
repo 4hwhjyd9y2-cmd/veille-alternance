@@ -1,9 +1,10 @@
 {
- "dernier_mail": "2026-11-21",
- "dernier_passage": "2026-11-24",
+ "dernier_mail": "2026-11-25",
+ "dernier_passage": "2026-11-25",
  "pannes": {},
  "signatures": {
   "Bouygues|stagiaire ingenieur d etudes cvc": "2026-11-14",
+  "SPIE|offre d ingenieur d affaires": "2026-11-25",
   "Veolia|offre d chef de projet support outils di": "2026-10-29"
  },
  "vues": {
@@ -579,9 +580,17 @@
    "le": "2026-10-29",
    "motif": "employeur hors perimetre (inconnu)"
   },
+  "HELLOWORK|78259337": {
+   "le": "2026-11-25",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
   "HELLOWORK|78283927": {
    "le": "2026-11-22",
    "motif": "metier d'execution (technicien)"
+  },
+  "HELLOWORK|78389644": {
+   "le": "2026-11-25",
+   "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|78393671": {
    "le": "2026-10-29",
@@ -733,6 +742,14 @@
   },
   "HELLOWORK|79348776": {
    "le": "2026-10-29",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|79369275": {
+   "le": "2026-11-25",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|79369782": {
+   "le": "2026-11-25",
    "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|79395315": {
@@ -938,6 +955,10 @@
   "HELLOWORK|80521769": {
    "le": "2026-10-29",
    "motif": "contrat non alternance"
+  },
+  "HELLOWORK|80579258": {
+   "le": "2026-11-25",
+   "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|80626413": {
    "le": "2026-10-29",
@@ -2499,6 +2520,42 @@
    "le": "2026-11-24",
    "motif": "employeur hors perimetre (inconnu)"
   },
+  "HELLOWORK|85850585": {
+   "le": "2026-11-25",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|85851081": {
+   "le": "2026-11-25",
+   "motif": "contrat non alternance"
+  },
+  "HELLOWORK|85851130": {
+   "le": "2026-11-25",
+   "motif": "contrat non alternance"
+  },
+  "HELLOWORK|85861991": {
+   "le": "2026-11-25",
+   "motif": "contrat non alternance"
+  },
+  "HELLOWORK|85862463": {
+   "le": "2026-11-25",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|85866593": {
+   "le": "2026-11-25",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|85872735": {
+   "le": "2026-11-25",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|85876701": {
+   "le": "2026-11-25",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|85880176": {
+   "le": "2026-11-25",
+   "motif": "retenue"
+  },
   "JOBIJOBA_AIRBUS|54/1022eb2a5726e5b06ac08ff6caf770b2": {
    "le": "2026-09-29",
    "motif": "employeur hors perimetre (Adecco)"
@@ -3579,6 +3636,10 @@
    "le": "2026-11-14",
    "motif": "annonce de plus de 30 jours (2026-06-21)"
   },
+  "JOBIJOBA|54/ba9f118ec76df22be2f5fe9293069514": {
+   "le": "2026-11-25",
+   "motif": "employeur hors perimetre (Adecco)"
+  },
   "JOBIJOBA|54/bdf57a27594cddb618a8117197d9c0e4": {
    "le": "2026-10-29",
    "motif": "date introuvable"
@@ -4426,6 +4487,14 @@
   "LBA|6b05a3b0879ca39b3c0d452d": {
    "le": "2026-11-24",
    "motif": "employeur hors perimetre (EXPERIS FRANCE)"
+  },
+  "LBA|6b06874d879ca39b3c0d810b": {
+   "le": "2026-11-25",
+   "motif": "employeur hors perimetre (IDEX ENERGIES)"
+  },
+  "LBA|6b06878df84716b7a10040bb": {
+   "le": "2026-11-25",
+   "motif": "employeur hors perimetre (IDEX ENERGIES)"
   },
   "MAIL|014cc6a77c04d036": {
    "le": "2026-11-13",

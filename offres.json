@@ -1,5 +1,5 @@
 {
- "maj": "2026-11-24T17:27Z",
+ "maj": "2026-11-25T17:04Z",
  "offres": [
   {
    "id": "jobijoba-79c5a8837df976bfa8580d8e346ee06f",
@@ -196,6 +196,20 @@
    "missions": "",
    "source": "veille",
    "ajoutee": "2026-10-29"
+  },
+  {
+   "id": "hellowork-85880176",
+   "titre": "Offre d'Alternance Ingénieur d'Affaires Saint-Herblain (44)",
+   "employeur": "SPIE",
+   "groupe": "SPIE",
+   "commune": "",
+   "famille": "projet",
+   "niveau": "ingenieur",
+   "publiee": "2026-11-25",
+   "lien": "https://www.hellowork.com/fr-fr/emplois/85880176.html",
+   "missions": "",
+   "source": "veille",
+   "ajoutee": "2026-11-25"
   }
  ]
 }
