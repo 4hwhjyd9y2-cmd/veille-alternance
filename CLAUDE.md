@@ -7,8 +7,8 @@ Cnam. Deux pieces, sans serveur ni IA a l'execution :
 
 - `veille.py` : lance chaque jour a 8h, heure de Paris, par GitHub Actions
   (`.github/workflows/veille.yml`, crons 06:00 et 07:00 UTC, `heure_de_passer()`
-  choisit). Il lit les pages de liste Jobijoba et HelloWork des quatorze groupes
-  suivis et de leurs filiales, ouvre chaque fiche jamais vue, lit son bloc
+  choisit). Il lit les pages de liste Jobijoba et HelloWork des dix-huit
+  employeurs suivis et de leurs filiales, ouvre chaque fiche jamais vue, lit son bloc
   JSON-LD `JobPosting`, filtre (employeur, contrat, lieu, date, metier, niveau,
   domaine), ecrit `etat.json` et `offres.json`, puis envoie un mail via SMTP Gmail.
 - `index.html` : page de suivi des candidatures servie par GitHub Pages. Elle lit

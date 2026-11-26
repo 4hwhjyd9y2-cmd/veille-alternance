@@ -290,7 +290,7 @@ del os.environ["SECRET_ESSAI"]
 print("\nRaisons sociales des groupes :")
 for nom, attendu in [("ELECTRICITE DE FRANCE", "EDF"), ("GAZ RESEAU DISTRIBUTION FRANCE", "GRDF"),
                      ("RESEAU DE TRANSPORT D'ELECTRICITE", "RTE"), ("DCNS - BU PROPULSION", "Naval Group"),
-                     ("SPIE BATIGNOLLES PAYSAGE", None), ("IDEX ENERGIES", None)]:
+                     ("SPIE BATIGNOLLES PAYSAGE", None), ("IDEX ENERGIES", "Idex")]:
     g = veille.trouver_groupe({"employeur_declare": nom, "titre": "Alternance", "description": ""})
     print("%-4s %-36s -> %s" % ("OK" if g == attendu else "RATE", nom, g or "hors perimetre"))
 
@@ -560,3 +560,25 @@ print("%-4s lien de suivi resolu : adresse finale dans la fiche -> %s" % (
 g, r = veille.verifier(echouee[0][1])
 print("%-4s redirection en echec : offre ecartee, aucun lien publie -> %s | url=%r" % (
     "OK" if g is None and r == "lien de suivi non resolu" and echouee[0][1]["url"] == "" else "RATE", r, echouee[0][1]["url"]))
+
+# --- quatre groupes ajoutes en novembre 2026 --------------------------------
+print("\nGroupes ajoutes :")
+CAS_AJOUT = [
+    (True,  "Idex",          fiche("Alternance ingenieur efficacite energetique reseau de chaleur H/F", "IDEX ENERGIES",
+                                   "Nantes", "Cycle ingenieur, audit energetique et pilotage des reseaux de chaleur.")),
+    (True,  "Saunier Duval", fiche("Alternant ingenieur methodes industrialisation H/F", "Saunier Duval Eau Chaude Chauffage",
+                                   "Nantes", "Ecole d'ingenieur, methodes et industrialisation des pompes a chaleur.")),
+    (True,  "ArcelorMittal", fiche("Alternance ingenieur maintenance fiabilite H/F", "ArcelorMittal France",
+                                   "Indre", "Cycle ingenieur, maintenance industrielle du site de Basse-Indre.")),
+    (True,  "GE Vernova",    fiche("Alternance ingenieur electrique eolien en mer H/F", "GE Vernova",
+                                   "Nantes", "Ecole d'ingenieur, etudes de raccordement HTA des eoliennes.")),
+    (False, None,            fiche("Alternance ingenieur maintenance H/F", "Index Medical", "Nantes",
+                                   "Ecole d'ingenieur, maintenance industrielle.")),
+    (False, None,            fiche("Alternance ingenieur electrique eolien H/F", "GE Vernova", "Saint-Nazaire",
+                                   "Ecole d'ingenieur, etudes electriques.")),
+]
+for attendu, groupe_att, f in CAS_AJOUT:
+    g, r = veille.verifier(f)
+    juste = (g is not None) == attendu and (not attendu or g == groupe_att)
+    print("%-4s %-30s %-48s -> %s" % ("OK" if juste else "RATE", f["employeur_declare"][:30], f["titre"][:48],
+          ("retenue %s/%s" % (g, r)) if g else "ecartee : " + str(r)))

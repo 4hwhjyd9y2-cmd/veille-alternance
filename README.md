@@ -3,8 +3,8 @@
 Deux outils qui marchent ensemble, heberges sur ce depot :
 
 1. **une veille** : un script Python que GitHub Actions lance tous les jours
-   a 8h, heure de Paris, qui parcourt les offres d'alternance de quatorze grands
-   groupes a Nantes, filtre, et envoie un mail ;
+   a 8h, heure de Paris, qui parcourt les offres d'alternance de dix-huit grands
+   employeurs a Nantes, filtre, et envoie un mail ;
 2. **un suivi de candidatures** : une page web publiee par GitHub Pages, ou
    les offres retenues arrivent toutes seules et ou l'on gere leurs statuts.
 
@@ -28,7 +28,7 @@ severite des filtres.
 | Contrat | alternance, apprentissage, professionnalisation |
 | Niveau | Bac+4 ou Bac+5 uniquement : cycle ingenieur, master |
 | Zone | Nantes et sa proche peripherie |
-| Employeurs | quatorze grands groupes, filiales comprises |
+| Employeurs | dix-huit grands employeurs, filiales comprises |
 | Domaines | technique, performance energetique et EnR, conduite de projet et d'affaires, QSE |
 
 **Ce qu'il ne veut pas**, et qui a motive chaque exclusion : les niveaux BTS,
@@ -37,11 +37,19 @@ alternance ; les fonctions support, RH, achats, communication, commercial,
 informatique de gestion ; les agences d'interim et les organismes de formation
 qui republient les offres des autres ; les communes eloignees de Loire-
 Atlantique, Saint-Nazaire et Donges comprises ; les stages deguises en
-alternance ; les entreprises plus petites que SPIE, dont les avantages sociaux
-seraient en retrait.
+alternance ; les entreprises dont les avantages sociaux seraient en retrait de
+ceux des grands groupes.
 
-**Les quatorze groupes suivis** : EDF, VINCI, NaTran, GRDF, Airbus, SPIE,
-Bouygues, Eiffage, Engie, Naval Group, RTE, Veolia, Suez, SNCF. Les filiales
+**Les dix-huit employeurs suivis** : EDF, VINCI, NaTran, GRDF, Airbus, SPIE,
+Bouygues, Eiffage, Engie, Naval Group, RTE, Veolia, Suez, SNCF, et depuis
+novembre 2026 ArcelorMittal (usine de Basse-Indre), Saunier Duval (groupe
+Vaillant, usine de Nantes), GE Vernova (bureau d'ingenierie eolien en mer a
+Nantes) et Idex (services energetiques, reseaux de chaleur). Ces quatre-la ont
+ete choisis en partant de Nantes : grands employeurs installes dans la zone,
+avec des postes d'ingenieur dans les memes domaines et des avantages proches.
+Idex est plus petit que les autres (5 000 a 10 000 salaries) mais affiche
+13e mois et prime de vacances. Idex et Vaillant Group sont inconnus de Jobijoba :
+Idex est lu sur HelloWork et La bonne alternance, Saunier Duval sur Jobijoba. Les filiales
 sont declarees nommement dans le code, parce que les annonces sortent presque
 toujours au nom de la filiale : Omexom, Citeos, Cegelec et Actemium pour VINCI,
 Dalkia, Enedis et EDF Renouvelables pour EDF, Equans, Axima, Ineo et Colas pour Bouygues,
@@ -58,8 +66,8 @@ GitHub Actions (cron quotidien a 06:00 et 07:00 UTC, un seul passage a 8h de Par
         v
     veille.py
         |-- lit  etat.json       (annonces deja vues, pour ne rien signaler deux fois)
-        |-- lit  67 pages de liste Jobijoba (14 groupes et leurs filiales)
-        |-- lit  18 pages de liste HelloWork (listes Nantes et pages entreprise)
+        |-- lit  75 pages de liste Jobijoba (18 employeurs et leurs filiales)
+        |-- lit  20 pages de liste HelloWork (listes Nantes et pages entreprise)
         |-- interroge les API La bonne alternance et France Travail, si leurs secrets existent
         |-- lit la boite des alertes mail, en lecture seule, si ses secrets existent
         |-- lit  chaque fiche jamais vue, et son bloc JSON-LD JobPosting
@@ -214,8 +222,8 @@ uniquement dans le navigateur.
 
 ### Fonctions principales
 
-- `sources_jobijoba()` construit les 67 pages de liste a interroger a partir de `SLUGS`.
-- `sources_hellowork()` construit les 18 pages HelloWork a partir de `HELLOWORK`.
+- `sources_jobijoba()` construit les 75 pages de liste a interroger a partir de `SLUGS`.
+- `sources_hellowork()` construit les 20 pages HelloWork a partir de `HELLOWORK`.
 - `page_generique(html, slug)` detecte une page que Jobijoba a remplacee par la liste
   generique du departement, et la fait ignorer.
 - `telecharger(url)` respecte `robots.txt` avant chaque requete, via

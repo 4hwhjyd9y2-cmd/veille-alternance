@@ -101,6 +101,14 @@ EMPLOYEURS = {
     "Naval Group": ["naval group", "dcns"],
     "Veolia":      ["veolia"],
     "Suez":        ["suez"],
+    # ajoutes en novembre 2026 : grands employeurs installes a Nantes ou en
+    # proche peripherie, avec des postes d'ingenieur dans les memes domaines
+    "ArcelorMittal": ["arcelormittal", "arcelor mittal", "arcelor"],
+    "Saunier Duval": ["saunier duval", "vaillant"],
+    # « ge » seul attraperait n'importe quoi : seulement les noms complets
+    "GE Vernova":  ["ge vernova", "ge renewable energy", "ge renewable", "general electric",
+                    "ge grid solutions", "ge energy"],
+    "Idex":        ["idex", "idex energies", "idex services"],
 }
 
 # Ceux-la portent un nom proche mais ne font pas partie des groupes suivis.
@@ -265,6 +273,11 @@ SLUGS = {
     "Naval Group": ["Naval+Group"],
     "Veolia":      ["Veolia"],
     "Suez":        ["Suez"],
+    "ArcelorMittal": ["ArcelorMittal", "ArcelorMittal+France"],
+    "Saunier Duval": ["Saunier+Duval"],
+    "GE Vernova":  ["GE+Vernova", "General+Electric"],
+    # Idex et Vaillant Group sont inconnus de Jobijoba (novembre 2026) :
+    # Idex passe par HelloWork et La bonne alternance
 }
 
 def sources_jobijoba():
@@ -335,6 +348,8 @@ HELLOWORK = [
     ("RTE",      "entreprises/rte-7029/contrat_alternance.html"),
     ("NaTran",   "entreprises/natran-33461/contrat_alternance.html"),
     ("Naval Group", "entreprises/naval-group-1209/contrat_alternance.html"),
+    ("Idex",     "entreprises/idex-10570/contrat_alternance.html"),
+    ("ArcelorMittal", "entreprises/arcelormittal-france-108979/contrat_alternance.html"),
 ]
 
 def sources_hellowork():
