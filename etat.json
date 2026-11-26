@@ -1,9 +1,10 @@
 {
- "dernier_mail": "2026-11-25",
- "dernier_passage": "2026-11-25",
+ "dernier_mail": "2026-11-26",
+ "dernier_passage": "2026-11-26",
  "pannes": {},
  "signatures": {
   "Bouygues|stagiaire ingenieur d etudes cvc": "2026-11-14",
+  "Idex|responsable automatisation": "2026-11-26",
   "SPIE|offre d ingenieur d affaires": "2026-11-25",
   "Veolia|offre d chef de projet support outils di": "2026-10-29"
  },
@@ -404,6 +405,18 @@
    "le": "2026-10-29",
    "motif": "contrat non alternance"
   },
+  "HELLOWORK|77255923": {
+   "le": "2026-11-26",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|77255938": {
+   "le": "2026-11-26",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|77255969": {
+   "le": "2026-11-26",
+   "motif": "commune hors Nantes (non precisee)"
+  },
   "HELLOWORK|77266024": {
    "le": "2026-10-29",
    "motif": "contrat non alternance"
@@ -748,8 +761,16 @@
    "le": "2026-11-25",
    "motif": "employeur hors perimetre (inconnu)"
   },
+  "HELLOWORK|79369635": {
+   "le": "2026-11-26",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
   "HELLOWORK|79369782": {
    "le": "2026-11-25",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|79370270": {
+   "le": "2026-11-26",
    "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|79395315": {
@@ -956,8 +977,20 @@
    "le": "2026-10-29",
    "motif": "contrat non alternance"
   },
+  "HELLOWORK|80572605": {
+   "le": "2026-11-26",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|80573790": {
+   "le": "2026-11-26",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
   "HELLOWORK|80579258": {
    "le": "2026-11-25",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|80593021": {
+   "le": "2026-11-26",
    "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|80626413": {
@@ -979,6 +1012,10 @@
   "HELLOWORK|80791027": {
    "le": "2026-11-01",
    "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|80806597": {
+   "le": "2026-11-26",
+   "motif": "commune hors Nantes (non precisee)"
   },
   "HELLOWORK|80829350": {
    "le": "2026-11-01",
@@ -1055,6 +1092,10 @@
   "HELLOWORK|81931529": {
    "le": "2026-10-31",
    "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|82037994": {
+   "le": "2026-11-26",
+   "motif": "commune hors Nantes (non precisee)"
   },
   "HELLOWORK|82078018": {
    "le": "2026-11-06",
@@ -1676,6 +1717,10 @@
    "le": "2026-10-29",
    "motif": "contrat non alternance"
   },
+  "HELLOWORK|84685397": {
+   "le": "2026-11-26",
+   "motif": "commune hors Nantes (non precisee)"
+  },
   "HELLOWORK|84711871": {
    "le": "2026-10-29",
    "motif": "commune hors Nantes (non precisee)"
@@ -1771,6 +1816,10 @@
   "HELLOWORK|84789324": {
    "le": "2026-10-29",
    "motif": "contrat non alternance"
+  },
+  "HELLOWORK|84800247": {
+   "le": "2026-11-26",
+   "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|84803801": {
    "le": "2026-10-29",
@@ -2264,6 +2313,10 @@
    "le": "2026-11-14",
    "motif": "employeur hors perimetre (inconnu)"
   },
+  "HELLOWORK|85528195": {
+   "le": "2026-11-26",
+   "motif": "commune hors Nantes (non precisee)"
+  },
   "HELLOWORK|85529644": {
    "le": "2026-11-16",
    "motif": "contrat non alternance"
@@ -2555,6 +2608,22 @@
   "HELLOWORK|85880176": {
    "le": "2026-11-25",
    "motif": "retenue"
+  },
+  "HELLOWORK|85902148": {
+   "le": "2026-11-26",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|85903435": {
+   "le": "2026-11-26",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|85906646": {
+   "le": "2026-11-26",
+   "motif": "contrat non alternance"
+  },
+  "HELLOWORK|85911395": {
+   "le": "2026-11-26",
+   "motif": "employeur hors perimetre (inconnu)"
   },
   "JOBIJOBA_AIRBUS|54/1022eb2a5726e5b06ac08ff6caf770b2": {
    "le": "2026-09-29",
@@ -3492,6 +3561,10 @@
    "le": "2026-10-29",
    "motif": "date introuvable"
   },
+  "JOBIJOBA|54/2b26b852f1c33a5f9d81b8e4c3c175db": {
+   "le": "2026-11-26",
+   "motif": "commune trop loin (montoir)"
+  },
   "JOBIJOBA|54/2e9fb470f40f4cc672ee04970258a425": {
    "le": "2026-10-29",
    "motif": "contrat non alternance"
@@ -3515,6 +3588,10 @@
   "JOBIJOBA|54/3659b346d82c077bb565670854ce35c1": {
    "le": "2026-11-06",
    "motif": "employeur hors perimetre (Adecco)"
+  },
+  "JOBIJOBA|54/3918650f1975dfdbeeee5c714533359c": {
+   "le": "2026-11-26",
+   "motif": "commune trop loin (montoir)"
   },
   "JOBIJOBA|54/43e9ff053b4f5287670cc97fa1a031ea": {
    "le": "2026-10-29",
@@ -3555,6 +3632,10 @@
   "JOBIJOBA|54/5f51abd32845f6d5d52a580e5219cece": {
    "le": "2026-11-12",
    "motif": "niveau bts"
+  },
+  "JOBIJOBA|54/618a0915f0b2b70833dcc27af9efc64a": {
+   "le": "2026-11-26",
+   "motif": "employeur hors perimetre (Adecco)"
   },
   "JOBIJOBA|54/618d2dcc23531d860dcf1c0e97a885df": {
    "le": "2026-11-07",
@@ -4256,6 +4337,10 @@
    "le": "2026-11-14",
    "motif": "employeur hors perimetre (A2TI)"
   },
+  "LBA|6af58b33c3367d6aa4c149b4": {
+   "le": "2026-11-26",
+   "motif": "metier d'execution (technicien)"
+  },
   "LBA|6af6cc8f6f8eb996b74c5697": {
    "le": "2026-11-14",
    "motif": "employeur hors perimetre (VITALLIANCE)"
@@ -4263,6 +4348,18 @@
   "LBA|6af6cdd1c3367d6aa4c1cfad": {
    "le": "2026-11-14",
    "motif": "employeur hors perimetre (VITALLIANCE)"
+  },
+  "LBA|6af718a86f8eb996b74c8665": {
+   "le": "2026-11-26",
+   "motif": "metier d'execution (technicien)"
+  },
+  "LBA|6af719516f8eb996b74c86b5": {
+   "le": "2026-11-26",
+   "motif": "metier d'execution (technicien)"
+  },
+  "LBA|6af71993c3367d6aa4c1fe4c": {
+   "le": "2026-11-26",
+   "motif": "metier d'execution (technicien)"
   },
   "LBA|6af79a6c6c7c8924df537366": {
    "le": "2026-11-14",
@@ -4279,6 +4376,10 @@
   "LBA|6af96e5b249fefeb2c8bbc44": {
    "le": "2026-11-15",
    "motif": "employeur hors perimetre (VITALLIANCE)"
+  },
+  "LBA|6afab8102cac74547bc16d69": {
+   "le": "2026-11-26",
+   "motif": "metier d'execution (technicien)"
   },
   "LBA|6afb8f54ed6b081e27617b5d": {
    "le": "2026-11-17",
@@ -4311,6 +4412,10 @@
   "LBA|6afe3272de83093b496e9fce": {
    "le": "2026-11-19",
    "motif": "employeur hors perimetre (ADECCO)"
+  },
+  "LBA|6aff39d232bf900d7197e811": {
+   "le": "2026-11-26",
+   "motif": "niveau but "
   },
   "LBA|6aff7fabde83093b496e9ff9": {
    "le": "2026-11-20",
@@ -4372,13 +4477,37 @@
    "le": "2026-11-24",
    "motif": "employeur hors perimetre (UIMM)"
   },
+  "LBA|6b0547d0f84716b7a1ffeabd": {
+   "le": "2026-11-26",
+   "motif": "niveau bts"
+  },
   "LBA|6b054bdaf84716b7a1ffed2a": {
    "le": "2026-11-24",
    "motif": "employeur hors perimetre (DECATHLON DIRECTION GENERALE FRANCE / DECATHLON FRANCE)"
   },
+  "LBA|6b055240f84716b7a1fff0cd": {
+   "le": "2026-11-26",
+   "motif": "doublon d'une offre deja signalee"
+  },
+  "LBA|6b05587e879ca39b3c0cffd6": {
+   "le": "2026-11-26",
+   "motif": "retenue"
+  },
   "LBA|6b05a3b0879ca39b3c0d452d": {
    "le": "2026-11-24",
    "motif": "employeur hors perimetre (EXPERIS FRANCE)"
+  },
+  "LBA|6b06874d879ca39b3c0d810b": {
+   "le": "2026-11-26",
+   "motif": "metier d'execution (technicien)"
+  },
+  "LBA|6b06878df84716b7a10040bb": {
+   "le": "2026-11-26",
+   "motif": "metier d'execution (technicien de maintenance)"
+  },
+  "LBA|6b07695701bbb0090c4b388b": {
+   "le": "2026-11-26",
+   "motif": "employeur hors perimetre (SECURITAS FRANCE SARL)"
   },
   "MAIL|014cc6a77c04d036": {
    "le": "2026-11-13",
@@ -4423,6 +4552,10 @@
   "MAIL|2f3d8c27b56c50b2": {
    "le": "2026-11-14",
    "motif": "fonction support (assistant)"
+  },
+  "MAIL|3025b0b20ff41ab4": {
+   "le": "2026-11-26",
+   "motif": "employeur hors perimetre (inconnu)"
   },
   "MAIL|3f08235d8510a4d6": {
    "le": "2026-11-15",
