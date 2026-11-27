@@ -1,6 +1,6 @@
 {
  "dernier_mail": "2026-11-26",
- "dernier_passage": "2026-11-26",
+ "dernier_passage": "2026-11-27",
  "pannes": {},
  "signatures": {
   "Bouygues|stagiaire ingenieur d etudes cvc": "2026-11-14",
@@ -93,12 +93,24 @@
    "le": "2026-11-10",
    "motif": "employeur hors perimetre (inconnu)"
   },
+  "HELLOWORK|74884569": {
+   "le": "2026-11-27",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|74884572": {
+   "le": "2026-11-27",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
   "HELLOWORK|74884588": {
    "le": "2026-10-29",
    "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|74884592": {
    "le": "2026-10-29",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|74926766": {
+   "le": "2026-11-27",
    "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|75153022": {
@@ -425,8 +437,16 @@
    "le": "2026-10-29",
    "motif": "contrat non alternance"
   },
+  "HELLOWORK|77304168": {
+   "le": "2026-11-27",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
   "HELLOWORK|77315011": {
    "le": "2026-10-29",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|77345353": {
+   "le": "2026-11-27",
    "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|77354337": {
@@ -765,6 +785,10 @@
    "le": "2026-11-26",
    "motif": "employeur hors perimetre (inconnu)"
   },
+  "HELLOWORK|79369771": {
+   "le": "2026-11-27",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
   "HELLOWORK|79369782": {
    "le": "2026-11-25",
    "motif": "employeur hors perimetre (inconnu)"
@@ -780,6 +804,10 @@
   "HELLOWORK|79414690": {
    "le": "2026-11-09",
    "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|79428884": {
+   "le": "2026-11-27",
+   "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|79494849": {
    "le": "2026-10-29",
@@ -1069,6 +1097,10 @@
    "le": "2026-10-29",
    "motif": "employeur hors perimetre (inconnu)"
   },
+  "HELLOWORK|81747365": {
+   "le": "2026-11-27",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
   "HELLOWORK|81838751": {
    "le": "2026-10-30",
    "motif": "employeur hors perimetre (inconnu)"
@@ -1148,6 +1180,10 @@
   "HELLOWORK|82704788": {
    "le": "2026-10-29",
    "motif": "contrat non alternance"
+  },
+  "HELLOWORK|82728181": {
+   "le": "2026-11-27",
+   "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|82740735": {
    "le": "2026-10-29",
@@ -2625,6 +2661,14 @@
    "le": "2026-11-26",
    "motif": "employeur hors perimetre (inconnu)"
   },
+  "HELLOWORK|85924163": {
+   "le": "2026-11-27",
+   "motif": "contrat non alternance"
+  },
+  "HELLOWORK|85939263": {
+   "le": "2026-11-27",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
   "JOBIJOBA_AIRBUS|54/1022eb2a5726e5b06ac08ff6caf770b2": {
    "le": "2026-09-29",
    "motif": "employeur hors perimetre (Adecco)"
@@ -3549,6 +3593,10 @@
    "le": "2026-11-10",
    "motif": "commune hors Nantes (Pays de la Loire)"
   },
+  "JOBIJOBA|54/2446b7aa2f9ca07f9df24392420acb41": {
+   "le": "2026-11-27",
+   "motif": "commune trop loin (chateaubriant)"
+  },
   "JOBIJOBA|54/253c672033e0f5475113c37856ec20de": {
    "le": "2026-11-04",
    "motif": "commune trop loin (pornic)"
@@ -4153,6 +4201,10 @@
    "le": "2026-10-29",
    "motif": "employeur hors perimetre (VITALLIANCE)"
   },
+  "LBA|6adfdc91ec4f5594ab3ea2a8": {
+   "le": "2026-11-27",
+   "motif": "employeur hors perimetre (ACB)"
+  },
   "LBA|6ae06152bbefc38a6ced3b38": {
    "le": "2026-10-29",
    "motif": "niveau bac+2"
@@ -4508,6 +4560,22 @@
   "LBA|6b07695701bbb0090c4b388b": {
    "le": "2026-11-26",
    "motif": "employeur hors perimetre (SECURITAS FRANCE SARL)"
+  },
+  "LBA|6b08bae901bbb0090c4b3ecb": {
+   "le": "2026-11-27",
+   "motif": "employeur hors perimetre (KEON)"
+  },
+  "LBA|6b093feec2582c55637d5739": {
+   "le": "2026-11-27",
+   "motif": "employeur hors perimetre (VITALLIANCE)"
+  },
+  "LBA|6b093ff009e8084df41ff367": {
+   "le": "2026-11-27",
+   "motif": "employeur hors perimetre (VITALLIANCE)"
+  },
+  "LBA|6b093ff209e8084df41ff368": {
+   "le": "2026-11-27",
+   "motif": "employeur hors perimetre (VITALLIANCE)"
   },
   "MAIL|014cc6a77c04d036": {
    "le": "2026-11-13",
