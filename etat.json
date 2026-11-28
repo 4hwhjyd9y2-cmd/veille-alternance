@@ -1,6 +1,6 @@
 {
  "dernier_mail": "2026-11-26",
- "dernier_passage": "2026-11-27",
+ "dernier_passage": "2026-11-28",
  "pannes": {},
  "signatures": {
   "Bouygues|stagiaire ingenieur d etudes cvc": "2026-11-14",
@@ -48,6 +48,10 @@
   "HELLOWORK|71392812": {
    "le": "2026-10-29",
    "motif": "contrat non alternance"
+  },
+  "HELLOWORK|71915130": {
+   "le": "2026-11-28",
+   "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|71915555": {
    "le": "2026-10-30",
@@ -111,6 +115,14 @@
   },
   "HELLOWORK|74926766": {
    "le": "2026-11-27",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|74964688": {
+   "le": "2026-11-28",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|74993992": {
+   "le": "2026-11-28",
    "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|75153022": {
@@ -201,12 +213,24 @@
    "le": "2026-10-29",
    "motif": "contrat non alternance"
   },
+  "HELLOWORK|76092830": {
+   "le": "2026-11-28",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|76106000": {
+   "le": "2026-11-28",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
   "HELLOWORK|76118438": {
    "le": "2026-10-29",
    "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|76118600": {
    "le": "2026-10-29",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|76137262": {
+   "le": "2026-11-28",
    "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|76137268": {
@@ -447,6 +471,10 @@
   },
   "HELLOWORK|77345353": {
    "le": "2026-11-27",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|77345557": {
+   "le": "2026-11-28",
    "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|77354337": {
@@ -809,8 +837,24 @@
    "le": "2026-11-27",
    "motif": "employeur hors perimetre (inconnu)"
   },
+  "HELLOWORK|79456297": {
+   "le": "2026-11-28",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|79462239": {
+   "le": "2026-11-28",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
   "HELLOWORK|79494849": {
    "le": "2026-10-29",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|79494853": {
+   "le": "2026-11-28",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|79494854": {
+   "le": "2026-11-28",
    "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|79494855": {
@@ -821,12 +865,20 @@
    "le": "2026-10-29",
    "motif": "employeur hors perimetre (inconnu)"
   },
+  "HELLOWORK|79494860": {
+   "le": "2026-11-28",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
   "HELLOWORK|79516250": {
    "le": "2026-10-30",
    "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|79552656": {
    "le": "2026-10-30",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|79557327": {
+   "le": "2026-11-28",
    "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|79559068": {
@@ -1023,6 +1075,10 @@
   },
   "HELLOWORK|80626413": {
    "le": "2026-10-29",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|80711597": {
+   "le": "2026-11-28",
    "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|80735774": {
@@ -1396,6 +1452,10 @@
   "HELLOWORK|83742497": {
    "le": "2026-10-29",
    "motif": "contrat non alternance"
+  },
+  "HELLOWORK|83855512": {
+   "le": "2026-11-28",
+   "motif": "employeur hors perimetre (inconnu)"
   },
   "HELLOWORK|83864224": {
    "le": "2026-10-29",
@@ -2669,6 +2729,18 @@
    "le": "2026-11-27",
    "motif": "employeur hors perimetre (inconnu)"
   },
+  "HELLOWORK|85950136": {
+   "le": "2026-11-28",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|85951760": {
+   "le": "2026-11-28",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|85952324": {
+   "le": "2026-11-28",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
   "JOBIJOBA_AIRBUS|54/1022eb2a5726e5b06ac08ff6caf770b2": {
    "le": "2026-09-29",
    "motif": "employeur hors perimetre (Adecco)"
@@ -3612,6 +3684,10 @@
   "JOBIJOBA|54/2b26b852f1c33a5f9d81b8e4c3c175db": {
    "le": "2026-11-26",
    "motif": "commune trop loin (montoir)"
+  },
+  "JOBIJOBA|54/2c5537846e5925e50b7436be107dd5f5": {
+   "le": "2026-11-28",
+   "motif": "niveau cap "
   },
   "JOBIJOBA|54/2e9fb470f40f4cc672ee04970258a425": {
    "le": "2026-10-29",
@@ -4576,6 +4652,10 @@
   "LBA|6b093ff209e8084df41ff368": {
    "le": "2026-11-27",
    "motif": "employeur hors perimetre (VITALLIANCE)"
+  },
+  "LBA|6b0a0f79dfc2c41b753ed5a6": {
+   "le": "2026-11-28",
+   "motif": "employeur hors perimetre (NEONIX STORE)"
   },
   "MAIL|014cc6a77c04d036": {
    "le": "2026-11-13",
