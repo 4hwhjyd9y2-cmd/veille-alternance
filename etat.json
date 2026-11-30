@@ -1,6 +1,6 @@
 {
  "dernier_mail": "2026-11-26",
- "dernier_passage": "2026-11-29",
+ "dernier_passage": "2026-11-30",
  "pannes": {},
  "signatures": {
   "Bouygues|stagiaire ingenieur d etudes cvc": "2026-11-14",
@@ -2761,6 +2761,18 @@
    "le": "2026-11-29",
    "motif": "employeur hors perimetre (inconnu)"
   },
+  "HELLOWORK|86009933": {
+   "le": "2026-11-30",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86011695": {
+   "le": "2026-11-30",
+   "motif": "contrat non alternance"
+  },
+  "HELLOWORK|86011696": {
+   "le": "2026-11-30",
+   "motif": "contrat non alternance"
+  },
   "JOBIJOBA_AIRBUS|54/1022eb2a5726e5b06ac08ff6caf770b2": {
    "le": "2026-09-29",
    "motif": "employeur hors perimetre (Adecco)"
@@ -4676,6 +4688,10 @@
   "LBA|6b0a0f79dfc2c41b753ed5a6": {
    "le": "2026-11-28",
    "motif": "employeur hors perimetre (NEONIX STORE)"
+  },
+  "LBA|6b0daaaf33f25cc5664cccfc": {
+   "le": "2026-11-30",
+   "motif": "employeur hors perimetre (EXPERIS FRANCE)"
   },
   "MAIL|014cc6a77c04d036": {
    "le": "2026-11-13",
