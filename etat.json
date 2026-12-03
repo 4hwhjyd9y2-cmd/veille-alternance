@@ -1,6 +1,6 @@
 {
- "dernier_mail": "2026-11-26",
- "dernier_passage": "2026-11-30",
+ "dernier_mail": "2026-12-03",
+ "dernier_passage": "2026-12-03",
  "pannes": {},
  "signatures": {
   "Bouygues|stagiaire ingenieur d etudes cvc": "2026-11-14",
@@ -2773,6 +2773,110 @@
    "le": "2026-11-30",
    "motif": "contrat non alternance"
   },
+  "HELLOWORK|86034200": {
+   "le": "2026-12-03",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86034201": {
+   "le": "2026-12-03",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86034202": {
+   "le": "2026-12-03",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86034203": {
+   "le": "2026-12-03",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86034204": {
+   "le": "2026-12-03",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86034205": {
+   "le": "2026-12-03",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86034206": {
+   "le": "2026-12-03",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86034207": {
+   "le": "2026-12-03",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86034208": {
+   "le": "2026-12-03",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86034209": {
+   "le": "2026-12-03",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86034210": {
+   "le": "2026-12-03",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86034211": {
+   "le": "2026-12-03",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86034212": {
+   "le": "2026-12-03",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86034213": {
+   "le": "2026-12-03",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86034214": {
+   "le": "2026-12-03",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86034215": {
+   "le": "2026-12-03",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86034217": {
+   "le": "2026-12-03",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86034218": {
+   "le": "2026-12-03",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86039736": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86040273": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86046312": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86069197": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86077544": {
+   "le": "2026-12-03",
+   "motif": "domaine hors cible"
+  },
+  "HELLOWORK|86080134": {
+   "le": "2026-12-03",
+   "motif": "contrat non alternance"
+  },
+  "HELLOWORK|86093086": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86106419": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
   "JOBIJOBA_AIRBUS|54/1022eb2a5726e5b06ac08ff6caf770b2": {
    "le": "2026-09-29",
    "motif": "employeur hors perimetre (Adecco)"
@@ -3669,6 +3773,10 @@
    "le": "2026-11-18",
    "motif": "employeur hors perimetre (Adecco)"
   },
+  "JOBIJOBA|54/0f5e01a96623acaa2b9fb334062a237d": {
+   "le": "2026-12-03",
+   "motif": "commune trop loin (chateaubriant)"
+  },
   "JOBIJOBA|54/0f9b3adbe4de8313d4dae54b3a2cfae0": {
    "le": "2026-10-29",
    "motif": "date introuvable"
@@ -3749,9 +3857,17 @@
    "le": "2026-11-26",
    "motif": "commune trop loin (montoir)"
   },
+  "JOBIJOBA|54/3b0e5d3ff4296b79da67222380088be4": {
+   "le": "2026-12-03",
+   "motif": "fonction support (controleur de gestion)"
+  },
   "JOBIJOBA|54/43e9ff053b4f5287670cc97fa1a031ea": {
    "le": "2026-10-29",
    "motif": "contrat non alternance"
+  },
+  "JOBIJOBA|54/443312cc788abf9fe43a2f26e4a9f635": {
+   "le": "2026-12-03",
+   "motif": "fonction support (controleur de gestion)"
   },
   "JOBIJOBA|54/45b7cd366397ad37646ce95a6454eea8": {
    "le": "2026-10-29",
@@ -3781,6 +3897,10 @@
    "le": "2026-10-29",
    "motif": "commune trop loin (ancenis)"
   },
+  "JOBIJOBA|54/5bbfe1dcf4d28ff6827bef9a9fdd5347": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (Adecco)"
+  },
   "JOBIJOBA|54/5c14249fac01e096db194386898ddd17": {
    "le": "2026-10-30",
    "motif": "metier d'execution (tuyauteur)"
@@ -3800,6 +3920,10 @@
   "JOBIJOBA|54/61e438b147228ca9fd697d744d8781d7": {
    "le": "2026-10-29",
    "motif": "commune trop loin (machecoul)"
+  },
+  "JOBIJOBA|54/6d58fab384af81d3f400881815dc31a4": {
+   "le": "2026-12-03",
+   "motif": "fonction support (controleur de gestion)"
   },
   "JOBIJOBA|54/742297f2e630b2bdc03a989663a02455": {
    "le": "2026-11-06",
@@ -3837,6 +3961,10 @@
    "le": "2026-11-04",
    "motif": "employeur hors perimetre (CRIT MONTOIR AERO)"
   },
+  "JOBIJOBA|54/97619c192fb5be013fade56d0d68f3fd": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (CFA Sup de Vinci)"
+  },
   "JOBIJOBA|54/9dbc13448c17078c0ed2fb4f20f8b958": {
    "le": "2026-10-29",
    "motif": "employeur hors perimetre (Stade Formation)"
@@ -3844,6 +3972,10 @@
   "JOBIJOBA|54/a526c1da666aaed259bc2f9f8fc7bb80": {
    "le": "2026-10-29",
    "motif": "commune trop loin (chateaubriant)"
+  },
+  "JOBIJOBA|54/a8b3776c24bc7e4cf833c9c9f3ac61b0": {
+   "le": "2026-12-03",
+   "motif": "fonction support (controleur de gestion)"
   },
   "JOBIJOBA|54/a8b857de0bdcea21a83757d00659f647": {
    "le": "2026-10-29",
@@ -3937,9 +4069,21 @@
    "le": "2026-11-02",
    "motif": "employeur hors perimetre (Sup de Vinci Nantes)"
   },
+  "JOBIJOBA|54/d88f270ce71d323ddf2b693c22115602": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (CFA Sup de Vinci)"
+  },
   "JOBIJOBA|54/d9aa3cdc5c8da6c9b4cd34bd9210eaef": {
    "le": "2026-11-02",
    "motif": "fonction support (controleur de gestion)"
+  },
+  "JOBIJOBA|54/da3e84ddad8e6d7d697dac349b3943f3": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (CFA Sup de Vinci)"
+  },
+  "JOBIJOBA|54/dcefd00e77fc6763289de43d82c5e3e5": {
+   "le": "2026-12-03",
+   "motif": "niveau bac + 3"
   },
   "JOBIJOBA|54/e22861e806f940197081e5e19fd91a1f": {
    "le": "2026-10-29",
@@ -3973,9 +4117,21 @@
    "le": "2026-11-02",
    "motif": "niveau bac + 3"
   },
+  "JOBIJOBA|54/f269dc9e0869e4d8db0f70ebc081c034": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (Stade Formation)"
+  },
+  "JOBIJOBA|54/f5263cb7dae5b2c2c8b66bce07e3fc6f": {
+   "le": "2026-12-03",
+   "motif": "commune trop loin (chateaubriant)"
+  },
   "JOBIJOBA|54/ff83cc78ae92c21eb956faa7a6cca8db": {
    "le": "2026-11-24",
    "motif": "employeur hors perimetre (Adecco)"
+  },
+  "JOBIJOBA|54/ffc385c33989e1ee10bf7519ace80968": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (CFA Sup de Vinci)"
   },
   "LBA|6907e2e1d95667b5d025ef8b": {
    "le": "2026-10-29",
@@ -4692,6 +4848,62 @@
   "LBA|6b0daaaf33f25cc5664cccfc": {
    "le": "2026-11-30",
    "motif": "employeur hors perimetre (EXPERIS FRANCE)"
+  },
+  "LBA|6b0e03dcdfc2c41b753ee109": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (SECURITAS FRANCE SARL)"
+  },
+  "LBA|6b0e6485b7363915be04b65b": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (EXPERIS FRANCE)"
+  },
+  "LBA|6b0e85a1b7363915be04be5d": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (VITALLIANCE)"
+  },
+  "LBA|6b0ee83ff10323b46a495faf": {
+   "le": "2026-12-03",
+   "motif": "niveau bac pro"
+  },
+  "LBA|6b0f1ea0dfc2c41b753ee515": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (UIMM)"
+  },
+  "LBA|6b0f5563dfc2c41b753eeae8": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (GPT EMPLOYEURS INSERTION QUALIFICATION PAYS DE LA LOIRE)"
+  },
+  "LBA|6b0f5563dfc2c41b753eeae9": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (GPT EMPLOYEURS INSERTION QUALIFICATION PAYS DE LA LOIRE)"
+  },
+  "LBA|6b0f5563dfc2c41b753eeaea": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (GPT EMPLOYEURS INSERTION QUALIFICATION PAYS DE LA LOIRE)"
+  },
+  "LBA|6b0f5563dfc2c41b753eeaeb": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (ARTUS INTERIM NANTES)"
+  },
+  "LBA|6b0f5563dfc2c41b753eeaec": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (Réseau Primever France)"
+  },
+  "LBA|6b0f5563dfc2c41b753eeaed": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (TOUJOURS PROPRE)"
+  },
+  "LBA|6b10a6b84ff2f5008fffd626": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (AUCHAN / AUCHAN HYPERMARCHE)"
+  },
+  "LBA|6b10a6b84ff2f5008fffd628": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (SECURITAS FRANCE SARL)"
+  },
+  "LBA|6b11293aa26b7a7c20a03bbb": {
+   "le": "2026-12-03",
+   "motif": "employeur hors perimetre (VITALLIANCE)"
   },
   "MAIL|014cc6a77c04d036": {
    "le": "2026-11-13",
