@@ -379,6 +379,11 @@ RAYON_KM = 25                     # Nantes et sa peripherie ; le filtre commune 
 # La bonne alternance (beta.gouv) : cle gratuite sur api.apprentissage.beta.gouv.fr,
 # secret LBA_CLE. Niveau 7 = bac+5 ; l'API y ajoute les offres sans niveau precise.
 LBA_URL = "https://api.apprentissage.beta.gouv.fr/api/job/v1/search"
+# partenaires dont le type de contrat est fiable (voir offres_lba) : seulement
+# les offres deposees sur La bonne alternance. Celles de France Travail, Hellowork,
+# RH Alternance, etc. doivent prouver l'alternance par leur texte. Le partenaire
+# est note dans le journal (« via ... ») pour verifier ce choix.
+LBA_PARTENAIRES_FIABLES = ("bonne alternance",)
 
 # France Travail, API Offres d'emploi v2 : application declaree sur
 # francetravail.io, secrets FT_CLIENT_ID et FT_CLIENT_SECRET.
@@ -439,14 +444,26 @@ def offres_lba(cle):
         lieu = job.get("workplace") or {}
         offre = job.get("offer") or {}
         contrat = job.get("contract") or {}
-        offres.append((_ref_api(ref), fiche_api(
+        # L'API ne connait que deux types, Apprentissage et Professionnalisation :
+        # une offre importee d'un partenaire porte l'un des deux meme quand c'est
+        # un CDI (« Responsable Automatisation » Idex, novembre 2026). Le type ne
+        # compte que pour les offres deposees sur La bonne alternance ; sinon,
+        # l'intitule ou la description doit parler d'alternance, comme pour les
+        # autres sources.
+        partenaire = ident.get("partner_label") or ""
+        texte = (offre.get("title") or "") + " " + texte_brut(offre.get("description"))
+        fiable = any(m in sans_accents(partenaire) for m in LBA_PARTENAIRES_FIABLES)
+        types = " ".join(contrat.get("type") or [])
+        fiche = fiche_api(
             (job.get("apply") or {}).get("url") or "",
             offre.get("title"),
             [lieu.get("brand"), lieu.get("name"), lieu.get("legal_name")],
             (lieu.get("location") or {}).get("address", ""),
             (offre.get("publication") or {}).get("creation"),
-            " ".join(contrat.get("type") or []) + " apprentissage",
-            offre.get("description"))))
+            types if (fiable or contient_mot(texte, MOTS_ALTERNANCE)) else "",
+            offre.get("description"))
+        fiche["origine"] = "via %s" % (partenaire or "partenaire inconnu")
+        offres.append((_ref_api(ref), fiche))
     return offres
 
 def offres_france_travail(client_id, secret):
@@ -1540,8 +1557,18 @@ def heure_de_passer(etat, maintenant=None):
     atteint HEURE_PASSAGE et qu'aucun passage n'a encore eu lieu aujourd'hui.
     L'ete, 06:00 UTC donne 8h, il passe, et 07:00 UTC voit qu'il est deja passe.
     L'hiver, 06:00 UTC donne 7h, trop tot, et 07:00 UTC donne 8h, il passe.
-    Un retard de GitHub ne fait pas sauter de jour."""
+    Un retard de GitHub ne fait pas sauter de jour.
+    Sauf un retard de pres d'une journee : les 1er et 2 decembre 2026, les deux
+    declenchements sont partis a 3h et 5h de Paris le lendemain, trop tot, et
+    aucun passage n'a eu lieu. Si le dernier passage date d'avant-hier ou plus,
+    on rattrape tout de suite, quelle que soit l'heure."""
     maintenant = (maintenant or datetime.now(timezone.utc)).astimezone(PARIS)
+    try:
+        dernier = datetime.strptime(etat.get("dernier_passage", ""), "%Y-%m-%d").date()
+        if (maintenant.date() - dernier).days >= 2:
+            return True, ""
+    except ValueError:
+        pass
     if maintenant.hour < HEURE_PASSAGE:
         return False, "il n'est que %dh a Paris" % maintenant.hour
     if etat.get("dernier_passage") == maintenant.strftime("%Y-%m-%d"):

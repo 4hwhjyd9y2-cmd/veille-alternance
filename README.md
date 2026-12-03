@@ -380,6 +380,8 @@ erreurs.
 | Balises HTML en toutes lettres dans le resume du mail | description publiee avec son HTML echappe (`&lt;p&gt;`) | `texte_brut` defait l'echappement, jusqu'a trois fois, avant de retirer les balises |
 | Lien de suivi SendGrid publie dans `offres.json` | le lien du mail est une redirection propre a la boite | `resoudre_lien` suit la redirection ; si elle echoue, offre ecartee (« lien de suivi non resolu ») ; `nettoyer_params` retire utm_*, email, token et autres parametres de suivi |
 | Nom de la boite d'alertes lisible dans le journal public | le sujet des mails, trace dans le journal, le contenait | le sujet est nettoye avant d'etre garde |
+| « Responsable Automatisation » Idex (un CDI) retenu via La bonne alternance | l'API ne connait que deux types de contrat, Apprentissage et Professionnalisation, et les donne aussi aux offres importees de partenaires ; le script ajoutait en plus « apprentissage » d'office | le type n'est cru que pour les offres deposees sur La bonne alternance (`LBA_PARTENAIRES_FIABLES`) ; sinon le texte doit parler d'alternance. Le partenaire est note dans le journal (« via ... ») |
+| Aucun passage les 1er et 2 decembre 2026 | les deux declenchements GitHub sont partis le lendemain a 3h et 5h de Paris, avant 8h | `heure_de_passer` rattrape tout de suite si le dernier passage date d'avant-hier ou plus |
 | Impossible de savoir d'ou venait une offre ecartee | le journal ne nommait pas la source | `[SOURCE]` sur chaque ligne, et pour une alerte l'expediteur, le sujet et le lien sans parametres |
 
 ---

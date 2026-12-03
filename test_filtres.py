@@ -582,3 +582,49 @@ for attendu, groupe_att, f in CAS_AJOUT:
     juste = (g is not None) == attendu and (not attendu or g == groupe_att)
     print("%-4s %-30s %-48s -> %s" % ("OK" if juste else "RATE", f["employeur_declare"][:30], f["titre"][:48],
           ("retenue %s/%s" % (g, r)) if g else "ecartee : " + str(r)))
+
+# --- 3 decembre : CDI Idex retenu via La bonne alternance, jours sautes -----
+print("\nCorrectifs du 3 decembre :")
+LBA2 = {"jobs": [
+    {"identifier": {"id": "idex1", "partner_label": "RH Alternance", "partner_job_id": "x"},
+     "workplace": {"name": "IDEX ENERGIES", "location": {"address": "Rue des Pays de la Loire 44300 Nantes"}},
+     "apply": {"url": "https://www.aplitrak.test/?adid=abc"}, "contract": {"type": ["Apprentissage"]},
+     "offer": {"title": "Responsable Automatisation F/H", "publication": {"creation": HIER},
+               "description": "<p>Premier groupe independant de services a l'energie. Bac+5, automatismes et GTB.</p>"}},
+    {"identifier": {"id": "idex2", "partner_label": "Hellowork", "partner_job_id": "y"},
+     "workplace": {"name": "IDEX ENERGIES", "location": {"address": "44300 Nantes"}},
+     "apply": {"url": "https://x.test/2"}, "contract": {"type": ["Apprentissage"]},
+     "offer": {"title": "Ingenieur automatisme GTB H/F", "publication": {"creation": HIER},
+               "description": "Contrat en alternance de 24 mois, ecole d'ingenieur, automatismes et GTB."}},
+    {"identifier": {"id": "lba3", "partner_label": "La bonne alternance", "partner_job_id": "z"},
+     "workplace": {"name": "ENEDIS", "location": {"address": "44000 Nantes"}},
+     "apply": {"url": "https://x.test/3"}, "contract": {"type": ["Apprentissage"]},
+     "offer": {"title": "Ingenieur poste source H/F", "publication": {"creation": HIER},
+               "description": "Ecole d'ingenieur, raccordement HTA."}},
+]}
+vrai_get, vrai_delai = veille.requests.get, veille.DELAI_ENTRE_REQUETES
+veille.DELAI_ENTRE_REQUETES = 0
+veille.requests.get = lambda url, **kw: Reponse(200, LBA2)
+try:
+    lus2 = dict(veille.offres_lba("cle"))
+finally:
+    veille.requests.get, veille.DELAI_ENTRE_REQUETES = vrai_get, vrai_delai
+for ref, attendu, raison in [("idex1", False, "CDI d'un partenaire, aucun mot d'alternance"),
+                             ("idex2", True, "partenaire, mais le texte parle d'alternance"),
+                             ("lba3", True, "depose sur La bonne alternance")]:
+    g, r = veille.verifier(lus2[ref])
+    print("%-4s %-46s -> %s" % ("OK" if (g is not None) == attendu else "RATE", raison,
+          ("retenue %s/%s" % (g, r)) if g else "ecartee : " + str(r)))
+print("%-4s origine notee -> %s" % ("OK" if lus2["idex1"].get("origine") == "via RH Alternance" else "RATE",
+                                     lus2["idex1"].get("origine")))
+
+# rattrapage : un jour entier sans passage
+CAS_RATTRAPAGE = [
+    ("2 dec 3h, dernier passage le 30/11", utc((2, 12), 2),  "2026-11-30", True),
+    ("2 dec 3h, dernier passage le 1/12",  utc((2, 12), 2),  "2026-12-01", False),
+    ("2 dec 9h, deja passe en rattrapage", utc((2, 12), 8),  "2026-12-02", False),
+    ("premier passage, 6h",                utc((2, 12), 5),  "",           False),
+]
+for nom, instant, dernier, attendu in CAS_RATTRAPAGE:
+    ok, motif = veille.heure_de_passer({"dernier_passage": dernier}, instant)
+    print("%-4s %-36s -> %s" % ("OK" if ok == attendu else "RATE", nom, "passe" if ok else "attend : " + motif))
