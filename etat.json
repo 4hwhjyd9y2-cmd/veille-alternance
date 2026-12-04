@@ -1,6 +1,6 @@
 {
  "dernier_mail": "2026-12-03",
- "dernier_passage": "2026-12-03",
+ "dernier_passage": "2026-12-04",
  "pannes": {},
  "signatures": {
   "Bouygues|stagiaire ingenieur d etudes cvc": "2026-11-14",
@@ -2837,6 +2837,10 @@
    "le": "2026-12-03",
    "motif": "commune hors Nantes (non precisee)"
   },
+  "HELLOWORK|86034216": {
+   "le": "2026-12-04",
+   "motif": "commune hors Nantes (non precisee)"
+  },
   "HELLOWORK|86034217": {
    "le": "2026-12-03",
    "motif": "commune hors Nantes (non precisee)"
@@ -2875,6 +2879,78 @@
   },
   "HELLOWORK|86106419": {
    "le": "2026-12-03",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86140057": {
+   "le": "2026-12-04",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86144817": {
+   "le": "2026-12-04",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86145804": {
+   "le": "2026-12-04",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86145937": {
+   "le": "2026-12-04",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86146128": {
+   "le": "2026-12-04",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86146151": {
+   "le": "2026-12-04",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86149306": {
+   "le": "2026-12-04",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86149493": {
+   "le": "2026-12-04",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86149638": {
+   "le": "2026-12-04",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86149705": {
+   "le": "2026-12-04",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86163543": {
+   "le": "2026-12-04",
+   "motif": "contrat non alternance"
+  },
+  "HELLOWORK|86168182": {
+   "le": "2026-12-04",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86168257": {
+   "le": "2026-12-04",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86168380": {
+   "le": "2026-12-04",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86168470": {
+   "le": "2026-12-04",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86168526": {
+   "le": "2026-12-04",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86168583": {
+   "le": "2026-12-04",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86179002": {
+   "le": "2026-12-04",
    "motif": "employeur hors perimetre (inconnu)"
   },
   "JOBIJOBA_AIRBUS|54/1022eb2a5726e5b06ac08ff6caf770b2": {
@@ -3925,6 +4001,10 @@
    "le": "2026-12-03",
    "motif": "fonction support (controleur de gestion)"
   },
+  "JOBIJOBA|54/71d84669c61e240dd990153e54b591ef": {
+   "le": "2026-12-04",
+   "motif": "niveau cap "
+  },
   "JOBIJOBA|54/742297f2e630b2bdc03a989663a02455": {
    "le": "2026-11-06",
    "motif": "commune trop loin (pornic)"
@@ -4244,6 +4324,10 @@
   "LBA|6abed82e2df2835ebd3582a7": {
    "le": "2026-10-29",
    "motif": "employeur hors perimetre (CAPIVISION)"
+  },
+  "LBA|6abed977d46e986892bf0a02": {
+   "le": "2026-12-04",
+   "motif": "employeur hors perimetre (Nantes Aventures)"
   },
   "LBA|6abedd20d46e986892bf5534": {
    "le": "2026-10-29",
@@ -4681,6 +4765,10 @@
    "le": "2026-11-14",
    "motif": "employeur hors perimetre (\"L'ESPACE BIOHEME\")"
   },
+  "LBA|6af79a6c6c7c8924df537368": {
+   "le": "2026-12-04",
+   "motif": "employeur hors perimetre (SARL LA CIVELLE)"
+  },
   "LBA|6af81f20249fefeb2c8b733e": {
    "le": "2026-11-14",
    "motif": "employeur hors perimetre (VITALLIANCE)"
@@ -4905,6 +4993,10 @@
    "le": "2026-12-03",
    "motif": "employeur hors perimetre (VITALLIANCE)"
   },
+  "LBA|6b127b3a2e02ec099f313828": {
+   "le": "2026-12-04",
+   "motif": "employeur hors perimetre (BRIAND CONSTRUCTION BOIS)"
+  },
   "MAIL|014cc6a77c04d036": {
    "le": "2026-11-13",
    "motif": "domaine hors cible"
@@ -5076,6 +5168,10 @@
   "MAIL|e0c5377939ebde52": {
    "le": "2026-11-13",
    "motif": "domaine hors cible"
+  },
+  "MAIL|e5c208736ec92d06": {
+   "le": "2026-12-04",
+   "motif": "contrat non alternance"
   },
   "MAIL|e96dfff74ea4666e": {
    "le": "2026-11-16",
