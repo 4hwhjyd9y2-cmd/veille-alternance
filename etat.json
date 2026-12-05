@@ -1,6 +1,6 @@
 {
  "dernier_mail": "2026-12-03",
- "dernier_passage": "2026-12-04",
+ "dernier_passage": "2026-12-05",
  "pannes": {},
  "signatures": {
   "Bouygues|stagiaire ingenieur d etudes cvc": "2026-11-14",
@@ -2953,6 +2953,66 @@
    "le": "2026-12-04",
    "motif": "employeur hors perimetre (inconnu)"
   },
+  "HELLOWORK|86186360": {
+   "le": "2026-12-05",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86202785": {
+   "le": "2026-12-05",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86206384": {
+   "le": "2026-12-05",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86206390": {
+   "le": "2026-12-05",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86212624": {
+   "le": "2026-12-05",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86212764": {
+   "le": "2026-12-05",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86212790": {
+   "le": "2026-12-05",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86212864": {
+   "le": "2026-12-05",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86212902": {
+   "le": "2026-12-05",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86225623": {
+   "le": "2026-12-05",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86225635": {
+   "le": "2026-12-05",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86225650": {
+   "le": "2026-12-05",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86225653": {
+   "le": "2026-12-05",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86225663": {
+   "le": "2026-12-05",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86225668": {
+   "le": "2026-12-05",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
   "JOBIJOBA_AIRBUS|54/1022eb2a5726e5b06ac08ff6caf770b2": {
    "le": "2026-09-29",
    "motif": "employeur hors perimetre (Adecco)"
@@ -4025,6 +4085,10 @@
    "le": "2026-11-08",
    "motif": "niveau cap "
   },
+  "JOBIJOBA|54/8493a6882d91db46d9cb744b98eb16b1": {
+   "le": "2026-12-05",
+   "motif": "employeur hors perimetre (Sup de Vinci Nantes)"
+  },
   "JOBIJOBA|54/8914f3b97089560acc5c69c194cd8b62": {
    "le": "2026-10-29",
    "motif": "commune trop loin (ancenis)"
@@ -4164,6 +4228,10 @@
   "JOBIJOBA|54/dcefd00e77fc6763289de43d82c5e3e5": {
    "le": "2026-12-03",
    "motif": "niveau bac + 3"
+  },
+  "JOBIJOBA|54/dfa3f765ced7ecb3e5a31b5bdf92ebfe": {
+   "le": "2026-12-05",
+   "motif": "employeur hors perimetre (Sup de Vinci Nantes)"
   },
   "JOBIJOBA|54/e22861e806f940197081e5e19fd91a1f": {
    "le": "2026-10-29",
@@ -4996,6 +5064,14 @@
   "LBA|6b127b3a2e02ec099f313828": {
    "le": "2026-12-04",
    "motif": "employeur hors perimetre (BRIAND CONSTRUCTION BOIS)"
+  },
+  "LBA|6b1346b52cebe08e43e780b4": {
+   "le": "2026-12-05",
+   "motif": "employeur hors perimetre (ADAPEILA)"
+  },
+  "LBA|6b13491d2cebe08e43e78335": {
+   "le": "2026-12-05",
+   "motif": "employeur hors perimetre (SANTE ATLANTIQUE)"
   },
   "MAIL|014cc6a77c04d036": {
    "le": "2026-11-13",
