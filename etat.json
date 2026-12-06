@@ -1,6 +1,6 @@
 {
  "dernier_mail": "2026-12-03",
- "dernier_passage": "2026-12-05",
+ "dernier_passage": "2026-12-06",
  "pannes": {},
  "signatures": {
   "Bouygues|stagiaire ingenieur d etudes cvc": "2026-11-14",
@@ -3013,6 +3013,22 @@
    "le": "2026-12-05",
    "motif": "employeur hors perimetre (inconnu)"
   },
+  "HELLOWORK|86226298": {
+   "le": "2026-12-06",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86226675": {
+   "le": "2026-12-06",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86229385": {
+   "le": "2026-12-06",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86229386": {
+   "le": "2026-12-06",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
   "JOBIJOBA_AIRBUS|54/1022eb2a5726e5b06ac08ff6caf770b2": {
    "le": "2026-09-29",
    "motif": "employeur hors perimetre (Adecco)"
@@ -3997,6 +4013,10 @@
    "le": "2026-12-03",
    "motif": "fonction support (controleur de gestion)"
   },
+  "JOBIJOBA|54/3b8bcfa49259ed366df6a739d33deb25": {
+   "le": "2026-12-06",
+   "motif": "metier d'execution (technicien de maintenance)"
+  },
   "JOBIJOBA|54/43e9ff053b4f5287670cc97fa1a031ea": {
    "le": "2026-10-29",
    "motif": "contrat non alternance"
@@ -4056,6 +4076,10 @@
   "JOBIJOBA|54/61e438b147228ca9fd697d744d8781d7": {
    "le": "2026-10-29",
    "motif": "commune trop loin (machecoul)"
+  },
+  "JOBIJOBA|54/672dcb8942fee31e340e19425938df1b": {
+   "le": "2026-12-06",
+   "motif": "employeur hors perimetre (inconnu)"
   },
   "JOBIJOBA|54/6d58fab384af81d3f400881815dc31a4": {
    "le": "2026-12-03",
@@ -5072,6 +5096,10 @@
   "LBA|6b13491d2cebe08e43e78335": {
    "le": "2026-12-05",
    "motif": "employeur hors perimetre (SANTE ATLANTIQUE)"
+  },
+  "LBA|6b151d52f06e1d7814c3fcf5": {
+   "le": "2026-12-06",
+   "motif": "employeur hors perimetre (VITALLIANCE)"
   },
   "MAIL|014cc6a77c04d036": {
    "le": "2026-11-13",
