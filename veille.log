@@ -5856,3 +5856,121 @@
 07/12 19:00:43  MAIL NON ENVOYE : rien de neuf, et un mail est deja parti il y a 4 jour(s) (regle des sept jours).
 07/12 19:00:43  Pour recevoir quand meme un mail, relance le workflow a la main : un lancement manuel force l'envoi.
 
+08/12 17:59:46    API          La bonne alternance        133 annonces
+08/12 17:59:46    API          Alertes mail                 0 annonces
+08/12 17:59:46  Lecture des pages de liste
+08/12 17:59:48    SPIE         SPIE                         9 annonces dont 9 nouvelles pour le groupe  (Loire-atlantique)
+08/12 17:59:50    SPIE         SPIE                         0 annonces dont 0 nouvelles pour le groupe  (Nantes)
+08/12 17:59:51    SPIE         SPIE+Thepault                0 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 17:59:53    SPIE         SPIE+Industrie               0 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 17:59:55    SPIE         SPIE+Facilities              9 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 17:59:57    SPIE         SPIE+Citynetworks            4 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 17:59:59    SPIE         SPIE+Building+Solutions      0 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:00:00    VINCI        VINCI                       13 annonces dont 13 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:00:02    VINCI        VINCI                       11 annonces dont 0 nouvelles pour le groupe  (Nantes)
+08/12 18:00:04    VINCI        VINCI+Energies               0 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:00:07    VINCI        VINCI+Construction           6 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:00:09    VINCI        Omexom                       0 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:00:11    VINCI        Citeos                     page inconnue de Jobijoba, ignoree
+08/12 18:00:12    VINCI        Cegelec                      0 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:00:14    VINCI        Actemium                   page inconnue de Jobijoba, ignoree
+08/12 18:00:16    VINCI        Axians                     page inconnue de Jobijoba, ignoree
+08/12 18:00:17    VINCI        Sogea                        4 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:00:19    VINCI        SDEL                       page inconnue de Jobijoba, ignoree
+08/12 18:00:21    VINCI        Eurovia                      0 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:00:22    VINCI        Botte+Fondations           page inconnue de Jobijoba, ignoree
+08/12 18:00:24    VINCI        GTM+Ouest                  page inconnue de Jobijoba, ignoree
+08/12 18:00:26    EDF          EDF                          1 annonces dont 1 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:00:27    EDF          EDF                          1 annonces dont 0 nouvelles pour le groupe  (Nantes)
+08/12 18:00:30    EDF          Enedis                       2 annonces dont 2 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:00:31    EDF          Dalkia                       1 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:00:33    EDF          EDF+Renouvelables            0 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:00:35    EDF          Framatome                  page inconnue de Jobijoba, ignoree
+08/12 18:00:36    Engie        ENGIE                        8 annonces dont 8 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:00:38    Engie        ENGIE                        2 annonces dont 0 nouvelles pour le groupe  (Nantes)
+08/12 18:00:40    Engie        Engie+Solutions            page inconnue de Jobijoba, ignoree
+08/12 18:00:41    Engie        Engie+Green                  0 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:00:43    Engie        Endel                      page inconnue de Jobijoba, ignoree
+08/12 18:00:45    Engie        Storengy                   page inconnue de Jobijoba, ignoree
+08/12 18:00:47    Eiffage      Eiffage                      1 annonces dont 1 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:00:48    Eiffage      Eiffage                      0 annonces dont 0 nouvelles pour le groupe  (Nantes)
+08/12 18:00:50    Eiffage      Eiffage+Energie+Systemes     0 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:00:52    Eiffage      Clemessy                     0 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:00:54    Bouygues     Bouygues                     6 annonces dont 6 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:00:56    Bouygues     Bouygues                     1 annonces dont 0 nouvelles pour le groupe  (Nantes)
+08/12 18:00:58    Bouygues     Bouygues+Construction        1 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:00:59    Bouygues     Axima                       15 annonces dont 11 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:01    Bouygues     Equans                     page inconnue de Jobijoba, ignoree
+08/12 18:01:03    Bouygues     Ineo                       page inconnue de Jobijoba, ignoree
+08/12 18:01:05    Bouygues     Colas                        1 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:06    Bouygues     Aximum                     page inconnue de Jobijoba, ignoree
+08/12 18:01:08    Airbus       Airbus+Group                14 annonces dont 14 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:10    Airbus       Airbus+Group                 1 annonces dont 0 nouvelles pour le groupe  (Nantes)
+08/12 18:01:12    Airbus       Airbus                      14 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:13    Airbus       Airbus+Atlantic             13 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:15    SNCF         SNCF                         9 annonces dont 9 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:17    SNCF         SNCF                         4 annonces dont 0 nouvelles pour le groupe  (Nantes)
+08/12 18:01:19    SNCF         SNCF+Reseau                  9 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:21    SNCF         SNCF+Voyageurs               9 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:23    SNCF         Keolis                       7 annonces dont 7 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:24    GRDF         GRDF                         3 annonces dont 3 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:26    GRDF         GRDF                         0 annonces dont 0 nouvelles pour le groupe  (Nantes)
+08/12 18:01:27    NaTran       Grtgaz                       0 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:29    NaTran       Grtgaz                       0 annonces dont 0 nouvelles pour le groupe  (Nantes)
+08/12 18:01:31    NaTran       NaTran                       0 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:33    RTE          RTE                          0 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:35    RTE          RTE                          0 annonces dont 0 nouvelles pour le groupe  (Nantes)
+08/12 18:01:36    Naval Group  Naval+Group                  0 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:38    Naval Group  Naval+Group                  0 annonces dont 0 nouvelles pour le groupe  (Nantes)
+08/12 18:01:40    Veolia       Veolia                       7 annonces dont 7 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:42    Veolia       Veolia                       3 annonces dont 0 nouvelles pour le groupe  (Nantes)
+08/12 18:01:43    Suez         Suez                         0 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:45    Suez         Suez                         0 annonces dont 0 nouvelles pour le groupe  (Nantes)
+08/12 18:01:47    ArcelorMittal ArcelorMittal                0 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:50    ArcelorMittal ArcelorMittal                0 annonces dont 0 nouvelles pour le groupe  (Nantes)
+08/12 18:01:52    ArcelorMittal ArcelorMittal+France         0 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:53    Saunier Duval Saunier+Duval                0 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:55    Saunier Duval Saunier+Duval                0 annonces dont 0 nouvelles pour le groupe  (Nantes)
+08/12 18:01:56    GE Vernova   GE+Vernova                   3 annonces dont 3 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:01:58    GE Vernova   GE+Vernova                   0 annonces dont 0 nouvelles pour le groupe  (Nantes)
+08/12 18:02:04    GE Vernova   General+Electric             3 annonces dont 0 nouvelles pour le groupe  (Loire-atlantique)
+08/12 18:02:05    HelloWork    hellowork                   10 annonces dont 10 nouvelles pour le groupe  (mot-cle_master-ville_nantes-44000.html)
+08/12 18:02:07    HelloWork    hellowork                   20 annonces dont 19 nouvelles pour le groupe  (ville_nantes-44000.html)
+08/12 18:02:08    HelloWork    hellowork                   20 annonces dont 20 nouvelles pour le groupe  (ville_saint-herblain-44800.html)
+08/12 18:02:10    HelloWork    hellowork                   20 annonces dont 16 nouvelles pour le groupe  (ville_carquefou-44470.html)
+08/12 18:02:11    HelloWork    hellowork                   20 annonces dont 14 nouvelles pour le groupe  (ville_reze-44400.html)
+08/12 18:02:13    HelloWork    hellowork                   20 annonces dont 10 nouvelles pour le groupe  (ville_bouguenais-44340.html)
+08/12 18:02:14    HelloWork    hellowork                   20 annonces dont 9 nouvelles pour le groupe  (ville_orvault-44700.html)
+08/12 18:02:15    Bouygues     hellowork                   20 annonces dont 20 nouvelles pour le groupe  (ville_nantes-44000.html)
+08/12 18:02:17    VINCI        hellowork                   29 annonces dont 29 nouvelles pour le groupe  (actemium-loire-ocean-117258.html)
+08/12 18:02:19    SPIE         hellowork                    3 annonces dont 3 nouvelles pour le groupe  (ville_nantes-44000.html)
+08/12 18:02:20    Bouygues     hellowork                   20 annonces dont 20 nouvelles pour le groupe  (contrat_alternance.html)
+08/12 18:02:21    EDF          hellowork                   20 annonces dont 20 nouvelles pour le groupe  (contrat_alternance.html)
+08/12 18:02:23    EDF          hellowork                    5 annonces dont 5 nouvelles pour le groupe  (contrat_alternance.html)
+08/12 18:02:24    EDF          hellowork                    6 annonces dont 6 nouvelles pour le groupe  (contrat_alternance.html)
+08/12 18:02:25    Veolia       hellowork                    6 annonces dont 6 nouvelles pour le groupe  (contrat_alternance.html)
+08/12 18:02:27    RTE          hellowork                    0 annonces dont 0 nouvelles pour le groupe  (contrat_alternance.html)
+08/12 18:02:28    NaTran       hellowork                    0 annonces dont 0 nouvelles pour le groupe  (contrat_alternance.html)
+08/12 18:02:30    Naval Group  hellowork                    1 annonces dont 1 nouvelles pour le groupe  (contrat_alternance.html)
+08/12 18:02:31    Idex         hellowork                    4 annonces dont 4 nouvelles pour le groupe  (contrat_alternance.html)
+08/12 18:02:32    ArcelorMittal hellowork                    5 annonces dont 5 nouvelles pour le groupe  (contrat_alternance.html)
+08/12 18:02:32  16 annonces jamais vues
+08/12 18:02:32    ecartee [LBA] : Téléconseiller / Téléconseillère en assurances (MRS) (H employeur hors perimetre (inconnu) | via France Travail | https://candidat.francetravail.fr/offres/recherche/detail/217HMDL
+08/12 18:02:32    ecartee [LBA] : AGENT D'ENTRETIEN POLYVALENT (H/F)                      employeur hors perimetre (GEIQ PROPRETE 44 ET 35) | via France Travail | https://candidat.francetravail.fr/offres/recherche/detail/217GNWS
+08/12 18:02:32    ecartee [LBA] : Agent de propreté hospitalière (H/F)                    employeur hors perimetre (GEIQ PROPRETE 44 ET 35) | via France Travail | https://candidat.francetravail.fr/offres/recherche/detail/217GNWB
+08/12 18:02:32    ecartee [LBA] : AGENT D'ENTRETIEN POLYVALENT (H/F)                      employeur hors perimetre (GEIQ PROPRETE 44 ET 35) | via France Travail | https://candidat.francetravail.fr/offres/recherche/detail/217GNXS
+08/12 18:02:32    ecartee [LBA] : Burger King France - Assistant / Assistante manager en  employeur hors perimetre (Burger King France) | via France Travail | https://nosoffres.burgerking.fr/fr/annonce/3765941-alternance-assistant-manager-burger-king-treillieres-bts-mcotitre-mum-hf-44119-treillieres
+08/12 18:02:32    ecartee [LBA] : Burger King France - Assistant / Assistante manager en  employeur hors perimetre (Burger King France) | via France Travail | https://nosoffres.burgerking.fr/fr/annonce/2463347-alternance-assistant-manager-bts-mco-heric-hf-44810-heric
+08/12 18:02:32    ecartee [LBA] : Responsable d'activité F/H                              contrat non alternance | via Veritone | https://www.aplitrak.com/
+08/12 18:02:32    ecartee [LBA] : Ajusteur Monteur Aéronautique H/F                       employeur hors perimetre (ADECCO / ADECCO FRANCE) | via Hellowork | https://r.holeest.com/redirect
+08/12 18:02:34    ecartee [JOBIJOBA] : Ajusteur-monteur / Ajusteuse-monteuse aéronautique (H/F employeur hors perimetre (Crit)
+08/12 18:02:35    ecartee [JOBIJOBA] : Câbleur Aéronautique H/F                                employeur hors perimetre (Adecco)
+08/12 18:02:37    ecartee [HELLOWORK] : Offre Emploi Auxiliaire de Vie en Alternance Nantes (44 employeur hors perimetre (inconnu)
+08/12 18:02:38    ecartee [HELLOWORK] : Offre Emploi Conseiller de Vente en Alternance Nantes A employeur hors perimetre (inconnu)
+08/12 18:02:39    ecartee [HELLOWORK] : Offre Emploi CDI Chef de Projet Grands Projets CFO-CFA  contrat non alternance
+08/12 18:02:44    ecartee [HELLOWORK] : Offre Emploi CDI Chargé d'Affaires CFO-CFA Grands Proje contrat non alternance
+08/12 18:02:46    ecartee [HELLOWORK] : Offre Emploi Alternance Bac+2 3 Appui au Management Cho commune hors Nantes (non precisee)
+08/12 18:02:47    ecartee [HELLOWORK] : Offre Emploi Alternance Bac+2 3 Chargée Chargé d'Affair commune hors Nantes (non precisee)
+08/12 18:02:47  MAIL NON ENVOYE : rien de neuf, et un mail est deja parti il y a 5 jour(s) (regle des sept jours).
+08/12 18:02:47  Pour recevoir quand meme un mail, relance le workflow a la main : un lancement manuel force l'envoi.
+

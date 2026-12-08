@@ -1,6 +1,6 @@
 {
  "dernier_mail": "2026-12-03",
- "dernier_passage": "2026-12-07",
+ "dernier_passage": "2026-12-08",
  "pannes": {},
  "signatures": {
   "Bouygues|stagiaire ingenieur d etudes cvc": "2026-11-14",
@@ -3077,6 +3077,30 @@
    "le": "2026-12-07",
    "motif": "employeur hors perimetre (inconnu)"
   },
+  "HELLOWORK|86263336": {
+   "le": "2026-12-08",
+   "motif": "contrat non alternance"
+  },
+  "HELLOWORK|86263337": {
+   "le": "2026-12-08",
+   "motif": "contrat non alternance"
+  },
+  "HELLOWORK|86276100": {
+   "le": "2026-12-08",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86280626": {
+   "le": "2026-12-08",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86285974": {
+   "le": "2026-12-08",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86285990": {
+   "le": "2026-12-08",
+   "motif": "commune hors Nantes (non precisee)"
+  },
   "JOBIJOBA_AIRBUS|54/1022eb2a5726e5b06ac08ff6caf770b2": {
    "le": "2026-09-29",
    "motif": "employeur hors perimetre (Adecco)"
@@ -4001,6 +4025,10 @@
    "le": "2026-11-10",
    "motif": "employeur hors perimetre (Golden Bees)"
   },
+  "JOBIJOBA|54/1eb00e1c55a51fbc04ecc07da549943d": {
+   "le": "2026-12-08",
+   "motif": "employeur hors perimetre (Adecco)"
+  },
   "JOBIJOBA|54/215be268ba10980a181264dc249d0005": {
    "le": "2026-11-10",
    "motif": "commune hors Nantes (Pays de la Loire)"
@@ -4184,6 +4212,10 @@
   "JOBIJOBA|54/97619c192fb5be013fade56d0d68f3fd": {
    "le": "2026-12-03",
    "motif": "employeur hors perimetre (CFA Sup de Vinci)"
+  },
+  "JOBIJOBA|54/98a9f18dfe2f5d6f39aa470f6aaeb0b0": {
+   "le": "2026-12-08",
+   "motif": "employeur hors perimetre (Crit)"
   },
   "JOBIJOBA|54/9dbc13448c17078c0ed2fb4f20f8b958": {
    "le": "2026-10-29",
@@ -5168,6 +5200,38 @@
   "LBA|6b16cf862cebe08e43e78a17": {
    "le": "2026-12-07",
    "motif": "employeur hors perimetre (ADECCO)"
+  },
+  "LBA|6b173b0a2cebe08e43e78a52": {
+   "le": "2026-12-08",
+   "motif": "employeur hors perimetre (ADECCO / ADECCO FRANCE)"
+  },
+  "LBA|6b173d6f2cebe08e43e78c14": {
+   "le": "2026-12-08",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "LBA|6b173d6f2cebe08e43e78c17": {
+   "le": "2026-12-08",
+   "motif": "employeur hors perimetre (Burger King France)"
+  },
+  "LBA|6b173d6f2cebe08e43e78c18": {
+   "le": "2026-12-08",
+   "motif": "employeur hors perimetre (Burger King France)"
+  },
+  "LBA|6b173d6f2cebe08e43e78c19": {
+   "le": "2026-12-08",
+   "motif": "employeur hors perimetre (GEIQ PROPRETE 44 ET 35)"
+  },
+  "LBA|6b173d6f2cebe08e43e78c1b": {
+   "le": "2026-12-08",
+   "motif": "employeur hors perimetre (GEIQ PROPRETE 44 ET 35)"
+  },
+  "LBA|6b173d6f2cebe08e43e78c1c": {
+   "le": "2026-12-08",
+   "motif": "employeur hors perimetre (GEIQ PROPRETE 44 ET 35)"
+  },
+  "LBA|6b180d680e90dac97d6cbd2f": {
+   "le": "2026-12-08",
+   "motif": "contrat non alternance"
   },
   "MAIL|014cc6a77c04d036": {
    "le": "2026-11-13",
