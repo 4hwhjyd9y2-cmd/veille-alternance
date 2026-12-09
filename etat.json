@@ -1,6 +1,6 @@
 {
  "dernier_mail": "2026-12-03",
- "dernier_passage": "2026-12-08",
+ "dernier_passage": "2026-12-09",
  "pannes": {},
  "signatures": {
   "Bouygues|stagiaire ingenieur d etudes cvc": "2026-11-14",
@@ -3101,6 +3101,130 @@
    "le": "2026-12-08",
    "motif": "commune hors Nantes (non precisee)"
   },
+  "HELLOWORK|86289999": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86290007": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86292695": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86293144": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86293156": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86293163": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86293164": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86293168": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86298191": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86298204": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86298222": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86298234": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86299573": {
+   "le": "2026-12-09",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86307305": {
+   "le": "2026-12-09",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86315017": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86315025": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86323957": {
+   "le": "2026-12-09",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86324059": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86325857": {
+   "le": "2026-12-09",
+   "motif": "contrat non alternance"
+  },
+  "HELLOWORK|86328720": {
+   "le": "2026-12-09",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86329909": {
+   "le": "2026-12-09",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86331661": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86336904": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86336925": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86336926": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86336933": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86337557": {
+   "le": "2026-12-09",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86339528": {
+   "le": "2026-12-09",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86340202": {
+   "le": "2026-12-09",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "HELLOWORK|86347310": {
+   "le": "2026-12-09",
+   "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86347311": {
+   "le": "2026-12-09",
+   "motif": "contrat non alternance"
+  },
   "JOBIJOBA_AIRBUS|54/1022eb2a5726e5b06ac08ff6caf770b2": {
    "le": "2026-09-29",
    "motif": "employeur hors perimetre (Adecco)"
@@ -4009,6 +4133,10 @@
    "le": "2026-10-29",
    "motif": "fonction support (gestion des contrats)"
   },
+  "JOBIJOBA|54/1463d0f71fe7726f0f111a8103a40b2a": {
+   "le": "2026-12-09",
+   "motif": "annonce de plus de 30 jours (2026-10-01)"
+  },
   "JOBIJOBA|54/15760c22a9931701e9bd17d6f24e8e48": {
    "le": "2026-11-08",
    "motif": "commune trop loin (donges)"
@@ -4056,6 +4184,10 @@
   "JOBIJOBA|54/2c5537846e5925e50b7436be107dd5f5": {
    "le": "2026-11-28",
    "motif": "niveau cap "
+  },
+  "JOBIJOBA|54/2d016b48d7e5b4c3316d143997e1b75e": {
+   "le": "2026-12-09",
+   "motif": "employeur hors perimetre (Crit)"
   },
   "JOBIJOBA|54/2e9fb470f40f4cc672ee04970258a425": {
    "le": "2026-10-29",
@@ -4121,6 +4253,10 @@
    "le": "2026-11-04",
    "motif": "commune trop loin (pornic)"
   },
+  "JOBIJOBA|54/51ffb131c31a4e529e5cd06635fb286f": {
+   "le": "2026-12-09",
+   "motif": "annonce de plus de 30 jours (2026-05-31)"
+  },
   "JOBIJOBA|54/559a1f96835539b49ff2e6371e568513": {
    "le": "2026-10-29",
    "motif": "date introuvable"
@@ -4172,6 +4308,10 @@
   "JOBIJOBA|54/742297f2e630b2bdc03a989663a02455": {
    "le": "2026-11-06",
    "motif": "commune trop loin (pornic)"
+  },
+  "JOBIJOBA|54/7527c7cddb9b6fd70fb8fb557fee5e85": {
+   "le": "2026-12-09",
+   "motif": "annonce de plus de 30 jours (2026-05-29)"
   },
   "JOBIJOBA|54/75cd6dab3a09acb49b3ca0ee3d5478be": {
    "le": "2026-10-29",
@@ -5231,6 +5371,26 @@
   },
   "LBA|6b180d680e90dac97d6cbd2f": {
    "le": "2026-12-08",
+   "motif": "contrat non alternance"
+  },
+  "LBA|6b188cab2cebe08e43e78fa1": {
+   "le": "2026-12-09",
+   "motif": "employeur hors perimetre (NOUNOU ADOM)"
+  },
+  "LBA|6b188f192cebe08e43e792f8": {
+   "le": "2026-12-09",
+   "motif": "employeur hors perimetre (LA PETITE MARCHANDE)"
+  },
+  "LBA|6b188f192cebe08e43e792fb": {
+   "le": "2026-12-09",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "LBA|6b1911ce7350239bcf449f52": {
+   "le": "2026-12-09",
+   "motif": "employeur hors perimetre (VITALLIANCE)"
+  },
+  "LBA|6b1973c47350239bcf44d0a5": {
+   "le": "2026-12-09",
    "motif": "contrat non alternance"
   },
   "MAIL|014cc6a77c04d036": {
