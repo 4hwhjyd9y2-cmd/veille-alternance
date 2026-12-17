@@ -1,6 +1,6 @@
 {
- "dernier_mail": "2026-12-10",
- "dernier_passage": "2026-12-16",
+ "dernier_mail": "2026-12-17",
+ "dernier_passage": "2026-12-17",
  "pannes": {},
  "signatures": {
   "Bouygues|stagiaire ingenieur d etudes cvc": "2026-11-14",
@@ -2441,6 +2441,10 @@
    "le": "2026-11-16",
    "motif": "contrat non alternance"
   },
+  "HELLOWORK|85562169": {
+   "le": "2026-12-17",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
   "HELLOWORK|85598600": {
    "le": "2026-11-17",
    "motif": "employeur hors perimetre (inconnu)"
@@ -3673,9 +3677,17 @@
    "le": "2026-12-16",
    "motif": "contrat non alternance"
   },
+  "HELLOWORK|86564600": {
+   "le": "2026-12-17",
+   "motif": "commune hors Nantes (non precisee)"
+  },
   "HELLOWORK|86564616": {
    "le": "2026-12-16",
    "motif": "commune hors Nantes (non precisee)"
+  },
+  "HELLOWORK|86572728": {
+   "le": "2026-12-17",
+   "motif": "contrat non alternance"
   },
   "JOBIJOBA_AIRBUS|54/1022eb2a5726e5b06ac08ff6caf770b2": {
    "le": "2026-09-29",
@@ -4185,57 +4197,17 @@
    "le": "2026-10-07",
    "motif": "employeur hors perimetre (Gamme Solutions)"
   },
-  "JOBIJOBA_SNCF|54/2b33baa710dee88cc52eaa723b5de6a0": {
-   "le": "2026-09-29",
-   "motif": "employeur hors perimetre (Stage)"
-  },
   "JOBIJOBA_SNCF|54/2cea115ef985548884827ca4f1040c2e": {
    "le": "2026-10-13",
    "motif": "employeur hors perimetre (Europeenne De Travaux Ferroviaires)"
-  },
-  "JOBIJOBA_SNCF|54/3483286d2ce54b1989d4f8f5fd241da4": {
-   "le": "2026-09-29",
-   "motif": "fonction support (assistant)"
-  },
-  "JOBIJOBA_SNCF|54/36ba4ad5a3c13e3e296c49bb34c5a9db": {
-   "le": "2026-09-29",
-   "motif": "employeur hors perimetre (Chantiers De L&apos;Atlantique)"
-  },
-  "JOBIJOBA_SNCF|54/4397e85d0a8ee665b1c73ab6bd23beab": {
-   "le": "2026-09-29",
-   "motif": "contrat non alternance"
-  },
-  "JOBIJOBA_SNCF|54/5bcb9a8963989794f72d2ca41d904dec": {
-   "le": "2026-09-29",
-   "motif": "employeur hors perimetre (Armée De Terre)"
-  },
-  "JOBIJOBA_SNCF|54/640ec307a02c75d1c999d0c6b48651cc": {
-   "le": "2026-09-29",
-   "motif": "employeur hors perimetre (inconnu)"
-  },
-  "JOBIJOBA_SNCF|54/6af7e34a7b682a219715b054dcf69fe4": {
-   "le": "2026-09-29",
-   "motif": "employeur hors perimetre (inconnu)"
-  },
-  "JOBIJOBA_SNCF|54/7102e79253e3eed154309aff13b51124": {
-   "le": "2026-09-29",
-   "motif": "employeur hors perimetre (inconnu)"
   },
   "JOBIJOBA_SNCF|54/79826e4f7a6ee117d0722062e25788f2": {
    "le": "2026-10-07",
    "motif": "employeur hors perimetre (Gamme Solutions)"
   },
-  "JOBIJOBA_SNCF|54/80139881e91aa5fe31656f8ec9aa9eda": {
-   "le": "2026-09-29",
-   "motif": "employeur hors perimetre (Openclassrooms)"
-  },
   "JOBIJOBA_SNCF|54/85f2679e57630ea393bd03de535b1363": {
    "le": "2026-10-03",
    "motif": "employeur hors perimetre (Chantiers De L&apos;Atlantique)"
-  },
-  "JOBIJOBA_SNCF|54/9acc7c04dfdc51b824f2ce928368b524": {
-   "le": "2026-09-29",
-   "motif": "contrat non alternance"
   },
   "JOBIJOBA_SNCF|54/9e3239a3358fa83d67a0473d66d826ef": {
    "le": "2026-10-25",
@@ -4248,22 +4220,6 @@
   "JOBIJOBA_SNCF|54/b4275a5eee95bb57bdc82c6cac16a0f1": {
    "le": "2026-10-25",
    "motif": "employeur hors perimetre (Golden Bees)"
-  },
-  "JOBIJOBA_SNCF|54/c02a4beb9fffdcc9f61106a962896afd": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
-  "JOBIJOBA_SNCF|54/c6856b3ec8506a263a4d724242998c42": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
-  "JOBIJOBA_SNCF|54/d02b1a1508f416e0389516010612d2fc": {
-   "le": "2026-09-29",
-   "motif": "employeur hors perimetre (Bnp Paribas)"
-  },
-  "JOBIJOBA_SNCF|54/d866764abfb9e78ad8c7b413b8afefc7": {
-   "le": "2026-09-29",
-   "motif": "employeur hors perimetre (Bnp Paribas)"
   },
   "JOBIJOBA_SNCF|54/e415109e223eb42103acd4e30f4b3d3b": {
    "le": "2026-10-07",
@@ -4292,14 +4248,6 @@
   "JOBIJOBA_SPIE|54/212f8c72bd7bab75e489a7e81ff9e053": {
    "le": "2026-10-11",
    "motif": "fonction support (commercial)"
-  },
-  "JOBIJOBA_SPIE|54/28dd987e7d58e5c713cdceb5c19ee6c0": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
-  "JOBIJOBA_SPIE|54/3fd99273bb8be1644d29fe5355f74e69": {
-   "le": "2026-09-29",
-   "motif": "annonce de plus de 30 jours (2026-07-27)"
   },
   "JOBIJOBA_SPIE|54/4aa8d983c4e327a2ac4b61563abc39d5": {
    "le": "2026-10-03",
@@ -4469,6 +4417,10 @@
    "le": "2026-10-29",
    "motif": "fonction support (gestion des contrats)"
   },
+  "JOBIJOBA|54/132f7dd7f98674440617041b6973ca2e": {
+   "le": "2026-12-17",
+   "motif": "employeur hors perimetre (Sup de Vinci Nantes)"
+  },
   "JOBIJOBA|54/1463d0f71fe7726f0f111a8103a40b2a": {
    "le": "2026-12-09",
    "motif": "annonce de plus de 30 jours (2026-10-01)"
@@ -4480,6 +4432,10 @@
   "JOBIJOBA|54/17596964c68a33a12bc41c74ea06e176": {
    "le": "2026-11-17",
    "motif": "employeur hors perimetre (Meteojob)"
+  },
+  "JOBIJOBA|54/1cd461bfaaadf4050983f2de1895fb19": {
+   "le": "2026-12-17",
+   "motif": "annonce de plus de 30 jours (2026-05-14)"
   },
   "JOBIJOBA|54/1d3e3ca9a0bf00888425f3cecb060f5b": {
    "le": "2026-11-02",
@@ -4508,6 +4464,10 @@
   "JOBIJOBA|54/28bf2a8cb2fce4188d587abade2d6c1b": {
    "le": "2026-11-17",
    "motif": "commune trop loin (chateaubriant)"
+  },
+  "JOBIJOBA|54/29b69d7b100fe1e214360bc5eb0eade2": {
+   "le": "2026-12-17",
+   "motif": "employeur hors perimetre (Sup de Vinci Nantes)"
   },
   "JOBIJOBA|54/29e467e7e0de97decce8fa16b9257bda": {
    "le": "2026-10-29",
@@ -4564,6 +4524,10 @@
   "JOBIJOBA|54/3b8bcfa49259ed366df6a739d33deb25": {
    "le": "2026-12-06",
    "motif": "metier d'execution (technicien de maintenance)"
+  },
+  "JOBIJOBA|54/3dd667b90d9b7ce1c8dcfec83254536a": {
+   "le": "2026-12-17",
+   "motif": "employeur hors perimetre (Pigier)"
   },
   "JOBIJOBA|54/43e9ff053b4f5287670cc97fa1a031ea": {
    "le": "2026-10-29",
@@ -4681,6 +4645,10 @@
    "le": "2026-11-08",
    "motif": "niveau cap "
   },
+  "JOBIJOBA|54/7dbcbea23f2ea730b688eb40e6fe84be": {
+   "le": "2026-12-17",
+   "motif": "employeur hors perimetre (Spie Batignolles)"
+  },
   "JOBIJOBA|54/8493a6882d91db46d9cb744b98eb16b1": {
    "le": "2026-12-05",
    "motif": "employeur hors perimetre (Sup de Vinci Nantes)"
@@ -4700,6 +4668,10 @@
   "JOBIJOBA|54/910651e7273dd8c5367dfee644af8087": {
    "le": "2026-10-29",
    "motif": "employeur hors perimetre (inconnu)"
+  },
+  "JOBIJOBA|54/9229872a8dc5349f6c3f1a2192cd60b7": {
+   "le": "2026-12-17",
+   "motif": "metier d'execution (negociateur)"
   },
   "JOBIJOBA|54/9749b5c3194c82ffc04086d34f3b217d": {
    "le": "2026-11-04",
@@ -4865,6 +4837,10 @@
    "le": "2026-11-13",
    "motif": "commune trop loin (ancenis)"
   },
+  "JOBIJOBA|54/e4626a5c29b7c99112a268ddfa9800cc": {
+   "le": "2026-12-17",
+   "motif": "employeur hors perimetre (CFA Sup de Vinci)"
+  },
   "JOBIJOBA|54/e597bf487dea5b613f5327f9aced3a6c": {
    "le": "2026-11-06",
    "motif": "commune trop loin (donges)"
@@ -4892,6 +4868,10 @@
   "JOBIJOBA|54/f269dc9e0869e4d8db0f70ebc081c034": {
    "le": "2026-12-03",
    "motif": "employeur hors perimetre (Stade Formation)"
+  },
+  "JOBIJOBA|54/f341868658447734aa2f6798720ffc0b": {
+   "le": "2026-12-17",
+   "motif": "employeur hors perimetre (Sup de Vinci Nantes)"
   },
   "JOBIJOBA|54/f5263cb7dae5b2c2c8b66bce07e3fc6f": {
    "le": "2026-12-03",
@@ -5812,6 +5792,26 @@
   "LBA|6b223c7d4a20adeb8548fa05": {
    "le": "2026-12-16",
    "motif": "employeur hors perimetre (UIMM)"
+  },
+  "LBA|6b239e27c1b7c9a2b4a88634": {
+   "le": "2026-12-17",
+   "motif": "employeur hors perimetre (VITALLIANCE)"
+  },
+  "LBA|6b23aed8ec80293a23caf09c": {
+   "le": "2026-12-17",
+   "motif": "employeur hors perimetre (EXPERIS FRANCE)"
+  },
+  "LBA|6b23b0b2ec80293a23caf15b": {
+   "le": "2026-12-17",
+   "motif": "employeur hors perimetre (EXPERIS FRANCE)"
+  },
+  "LBA|6b23b0f8c1b7c9a2b4a8924d": {
+   "le": "2026-12-17",
+   "motif": "employeur hors perimetre (EXPERIS FRANCE)"
+  },
+  "LBA|6b23b0fac1b7c9a2b4a8924f": {
+   "le": "2026-12-17",
+   "motif": "employeur hors perimetre (EXPERIS FRANCE)"
   },
   "MAIL|014cc6a77c04d036": {
    "le": "2026-11-13",
