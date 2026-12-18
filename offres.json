@@ -1,5 +1,5 @@
 {
- "maj": "2026-12-17T12:48Z",
+ "maj": "2026-12-18T12:26Z",
  "offres": [
   {
    "id": "jobijoba-79c5a8837df976bfa8580d8e346ee06f",
@@ -210,6 +210,20 @@
    "missions": "",
    "source": "veille",
    "ajoutee": "2026-11-25"
+  },
+  {
+   "id": "jobijoba-3fd99273bb8be1644d29fe5355f74e69",
+   "titre": "Alternance - Ingénieur Travaux Télécom H/F",
+   "employeur": "SPIE CityNetworks",
+   "groupe": "SPIE",
+   "commune": "Saint-Herblain 44800 Pays de la Loire",
+   "famille": "projet",
+   "niveau": "ingenieur",
+   "publiee": "2026-11-21",
+   "lien": "https://www.jobijoba.com/fr/annonce/54/3fd99273bb8be1644d29fe5355f74e69",
+   "missions": "Votre alternance s'effectue au sein de notre Département Télécoms, qui déploie notre offre liée à l'aménagement numérique du territoire sur le Sud-Ouest. Vous intégrez une équipe projet et participez à la Conception et la Réalisation de projets liés à l'évolution des réseaux…",
+   "source": "veille",
+   "ajoutee": "2026-12-18"
   }
  ]
 }

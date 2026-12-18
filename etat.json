@@ -1,10 +1,13 @@
 {
- "dernier_mail": "2026-12-17",
- "dernier_passage": "2026-12-17",
- "pannes": {},
+ "dernier_mail": "2026-12-18",
+ "dernier_passage": "2026-12-18",
+ "pannes": {
+  "Hellowork": "2026-12-18"
+ },
  "signatures": {
   "Bouygues|stagiaire ingenieur d etudes cvc": "2026-11-14",
   "Idex|responsable automatisation": "2026-11-26",
+  "SPIE|ingenieur travaux telecom": "2026-12-18",
   "SPIE|offre d ingenieur d affaires": "2026-11-25",
   "Veolia|offre d chef de projet support outils di": "2026-10-29"
  },
@@ -4173,25 +4176,9 @@
    "le": "2026-09-29",
    "motif": "date introuvable"
   },
-  "JOBIJOBA_NAVALGROUP|54/375293a11026d2ca260456a5f517f025": {
-   "le": "2026-09-29",
-   "motif": "commune hors Nantes (Pays de la Loire)"
-  },
-  "JOBIJOBA_NAVALGROUP|54/42de65bda4bac45908b2446153f838bd": {
-   "le": "2026-09-29",
-   "motif": "commune hors Nantes (Pays de la Loire)"
-  },
   "JOBIJOBA_SNCF|54/00c71a12269ef36cf581216806bcdcd5": {
    "le": "2026-10-06",
    "motif": "employeur hors perimetre (Portzamparc)"
-  },
-  "JOBIJOBA_SNCF|54/01766dd97737299741142ad3a0480160": {
-   "le": "2026-09-29",
-   "motif": "employeur hors perimetre (inconnu)"
-  },
-  "JOBIJOBA_SNCF|54/08714e7402b9dfbf48755f1bacaa148b": {
-   "le": "2026-09-29",
-   "motif": "employeur hors perimetre (Bnp Paribas)"
   },
   "JOBIJOBA_SNCF|54/0c4972666fe45336a8c1689d30fa07e4": {
    "le": "2026-10-07",
@@ -4529,6 +4516,10 @@
    "le": "2026-12-17",
    "motif": "employeur hors perimetre (Pigier)"
   },
+  "JOBIJOBA|54/3fd99273bb8be1644d29fe5355f74e69": {
+   "le": "2026-12-18",
+   "motif": "retenue"
+  },
   "JOBIJOBA|54/43e9ff053b4f5287670cc97fa1a031ea": {
    "le": "2026-10-29",
    "motif": "contrat non alternance"
@@ -4684,6 +4675,10 @@
   "JOBIJOBA|54/98a9f18dfe2f5d6f39aa470f6aaeb0b0": {
    "le": "2026-12-08",
    "motif": "employeur hors perimetre (Crit)"
+  },
+  "JOBIJOBA|54/9acc7c04dfdc51b824f2ce928368b524": {
+   "le": "2026-12-18",
+   "motif": "annonce de plus de 30 jours (2026-09-25)"
   },
   "JOBIJOBA|54/9c5e554fa6b0152cd5b5badf94c520bc": {
    "le": "2026-12-11",
@@ -5812,6 +5807,14 @@
   "LBA|6b23b0fac1b7c9a2b4a8924f": {
    "le": "2026-12-17",
    "motif": "employeur hors perimetre (EXPERIS FRANCE)"
+  },
+  "LBA|6b246ca24a20adeb854904f4": {
+   "le": "2026-12-18",
+   "motif": "employeur hors perimetre (Hippopotamus)"
+  },
+  "LBA|6b246ca24a20adeb854904f5": {
+   "le": "2026-12-18",
+   "motif": "employeur hors perimetre (Hippopotamus)"
   },
   "MAIL|014cc6a77c04d036": {
    "le": "2026-11-13",
