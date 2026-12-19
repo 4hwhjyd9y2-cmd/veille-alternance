@@ -1,6 +1,6 @@
 {
  "dernier_mail": "2026-12-18",
- "dernier_passage": "2026-12-18",
+ "dernier_passage": "2026-12-19",
  "pannes": {
   "Hellowork": "2026-12-18"
  },
@@ -4172,10 +4172,6 @@
    "le": "2026-09-29",
    "motif": "date introuvable"
   },
-  "JOBIJOBA_GRDF|54/fdddd4e2317e8e8f1eaea3a298643e80": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
   "JOBIJOBA_SNCF|54/00c71a12269ef36cf581216806bcdcd5": {
    "le": "2026-10-06",
    "motif": "employeur hors perimetre (Portzamparc)"
@@ -5815,6 +5811,10 @@
   "LBA|6b246ca24a20adeb854904f5": {
    "le": "2026-12-18",
    "motif": "employeur hors perimetre (Hippopotamus)"
+  },
+  "LBA|6b25bb0f4a20adeb854906db": {
+   "le": "2026-12-19",
+   "motif": "employeur hors perimetre (MDA Space)"
   },
   "MAIL|014cc6a77c04d036": {
    "le": "2026-11-13",
