@@ -9,7 +9,17 @@ on:
     # Aucun changement a faire aux changements d'heure.
     - cron: "0 6 * * *"
     - cron: "0 7 * * *"
-  workflow_dispatch:        # bouton "Run workflow" pour un scan a la demande
+  # bouton "Run workflow" pour un scan a la demande. La tache Windows de 8h
+  # passe planifie=true : le passage suit alors les regles des declenchements
+  # planifies (un seul par jour, pas de mail force). GitHub lance un
+  # declenchement a la demande en quelques secondes, ses crons avec des heures
+  # de retard : les crons ci-dessus restent en secours si le PC est eteint.
+  workflow_dispatch:
+    inputs:
+      planifie:
+        description: "Lancement planifie (tache de 8h) : pas de mail force"
+        type: boolean
+        default: false
 
 permissions:
   contents: write           # necessaire pour reecrire etat.json et offres.json
@@ -48,6 +58,7 @@ jobs:
           # boite des alertes des sites carrieres, lue en lecture seule
           ALERTES_ADRESSE: ${{ secrets.ALERTES_ADRESSE }}
           ALERTES_MOT_DE_PASSE: ${{ secrets.ALERTES_MOT_DE_PASSE }}
+          VEILLE_PLANIFIE: ${{ inputs.planifie }}
         run: python veille.py
 
       - name: Enregistrer les offres et les annonces deja vues

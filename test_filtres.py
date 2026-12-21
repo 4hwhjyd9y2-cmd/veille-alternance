@@ -628,3 +628,17 @@ CAS_RATTRAPAGE = [
 for nom, instant, dernier, attendu in CAS_RATTRAPAGE:
     ok, motif = veille.heure_de_passer({"dernier_passage": dernier}, instant)
     print("%-4s %-36s -> %s" % ("OK" if ok == attendu else "RATE", nom, "passe" if ok else "attend : " + motif))
+
+# --- lancement planifie de 8h (tache Windows -> workflow a la demande) ------
+print("\nMode de lancement :")
+CAS_MODE = [
+    ("cron GitHub",                   {"GITHUB_EVENT_NAME": "schedule"},                                     [], (True, False)),
+    ("tache de 8h (planifie=true)",   {"GITHUB_EVENT_NAME": "workflow_dispatch", "VEILLE_PLANIFIE": "true"},  [], (True, False)),
+    ("Run workflow a la main",        {"GITHUB_EVENT_NAME": "workflow_dispatch", "VEILLE_PLANIFIE": "false"}, [], (False, True)),
+    ("Run workflow, entree absente",  {"GITHUB_EVENT_NAME": "workflow_dispatch"},                            [], (False, True)),
+    ("en local, --force-mail",        {},                                                                    ["--force-mail"], (False, True)),
+    ("en local",                      {},                                                                    [], (False, False)),
+]
+for nom, env, argv, attendu in CAS_MODE:
+    r = veille.mode_lancement(env, argv)
+    print("%-4s %-30s -> planifie=%s, mail force=%s" % ("OK" if r == attendu else "RATE", nom, r[0], r[1]))

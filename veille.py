@@ -1576,6 +1576,16 @@ def heure_de_passer(etat, maintenant=None):
     return True, ""
 
 
+def mode_lancement(env, argv):
+    """(planifie, mail force). Planifie : un cron GitHub, ou la tache Windows
+    de 8h qui lance le workflow a la demande avec planifie=true, parce que
+    GitHub execute ses crons avec des heures de retard. Un lancement a la main
+    force le mail ; un lancement planifie, jamais."""
+    evenement = env.get("GITHUB_EVENT_NAME", "")
+    planifie = evenement == "schedule" or env.get("VEILLE_PLANIFIE", "").strip().lower() == "true"
+    force = "--force-mail" in argv or (evenement == "workflow_dispatch" and not planifie)
+    return planifie, force
+
 def main():
     if "--reset" in sys.argv:
         for f in (FICHIER_ETAT,):
@@ -1583,13 +1593,12 @@ def main():
                 os.remove(f)
         log("Etat efface.")
         return
-    if os.environ.get("GITHUB_EVENT_NAME", "") == "schedule":
+    planifie, force = mode_lancement(os.environ, sys.argv)
+    if planifie:
         ok, motif = heure_de_passer(charger_etat())
         if not ok:
             log("Pas de passage maintenant : %s." % motif)
             return
-    force = ("--force-mail" in sys.argv
-             or os.environ.get("GITHUB_EVENT_NAME", "") == "workflow_dispatch")
     passage(test="--test" in sys.argv, force_mail=force)
 
 if __name__ == "__main__":

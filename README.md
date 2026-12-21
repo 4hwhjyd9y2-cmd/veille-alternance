@@ -274,6 +274,20 @@ et 07:00 UTC voit que c'est fait ; l'hiver, 06:00 UTC attend et 07:00 UTC passe.
 Rien a modifier aux changements d'heure, et un retard de GitHub ne fait pas
 sauter de jour. Un lancement manuel ignore cette regle.
 
+En pratique, GitHub execute ses crons avec 6 a 20 heures de retard. Pour un
+passage a 8h pile, une tache du planificateur Windows, sur le PC de Marin,
+lance chaque matin a 8h le workflow a la demande, ce que GitHub execute en
+quelques secondes :
+
+```
+gh workflow run veille.yml -R 4hwhjyd9y2-cmd/veille-alternance -f planifie=true
+```
+
+Avec `planifie=true`, `mode_lancement` traite ce lancement comme un cron : un
+seul passage par jour et pas de mail force. Si le PC est eteint a 8h, la tache
+part a son demarrage, et les crons GitHub restent en secours. Si un jour entier
+est saute, le passage suivant rattrape tout de suite, quelle que soit l'heure.
+
 ### Envoi du mail
 
 Trois cas :
