@@ -1,6 +1,6 @@
 {
  "dernier_mail": "2026-12-18",
- "dernier_passage": "2026-12-20",
+ "dernier_passage": "2026-12-21",
  "pannes": {
   "Hellowork": "2026-12-18"
  },
@@ -4112,45 +4112,9 @@
    "le": "2026-09-29",
    "motif": "date introuvable"
   },
-  "JOBIJOBA_ENGIE|54/75e1c93c91253e887621bee0eca24db4": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
-  "JOBIJOBA_ENGIE|54/8075afc65d31c980ce3d05d8fc77d27b": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
-  "JOBIJOBA_ENGIE|54/8116582dad460aa854d254df184fc6bf": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
   "JOBIJOBA_ENGIE|54/90115cfd5071b8a878221fe9b3c90d75": {
    "le": "2026-10-13",
    "motif": "employeur hors perimetre (inconnu)"
-  },
-  "JOBIJOBA_ENGIE|54/907e61d1ebf7325d5c513b1ff67b9cbf": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
-  "JOBIJOBA_ENGIE|54/a8b162d47eb19735f38c7fe462d3d390": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
-  "JOBIJOBA_ENGIE|54/a9b0e77e4b7ecc588b2e992a9e4db495": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
-  "JOBIJOBA_ENGIE|54/f62889dcb6343bbd7c14503b96e0bf11": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
-  "JOBIJOBA_ENGIE|54/fdddd4e2317e8e8f1eaea3a298643e80": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
-  "JOBIJOBA_GRDF|54/07482225d30f65640813f73342e5900a": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
   },
   "JOBIJOBA_GRDF|54/0d14db8acaaeab96c5f739228993c9f2": {
    "le": "2026-10-27",
@@ -4159,14 +4123,6 @@
   "JOBIJOBA_GRDF|54/2e9fb470f40f4cc672ee04970258a425": {
    "le": "2026-10-29",
    "motif": "contrat non alternance"
-  },
-  "JOBIJOBA_GRDF|54/3e88d0d238f50082a9d95043dd99f481": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
-  "JOBIJOBA_GRDF|54/a8b162d47eb19735f38c7fe462d3d390": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
   },
   "JOBIJOBA_SNCF|54/00c71a12269ef36cf581216806bcdcd5": {
    "le": "2026-10-06",
@@ -4863,6 +4819,10 @@
   "JOBIJOBA|54/f5263cb7dae5b2c2c8b66bce07e3fc6f": {
    "le": "2026-12-03",
    "motif": "commune trop loin (chateaubriant)"
+  },
+  "JOBIJOBA|54/f62889dcb6343bbd7c14503b96e0bf11": {
+   "le": "2026-12-21",
+   "motif": "annonce de plus de 30 jours (2026-11-10)"
   },
   "JOBIJOBA|54/ff83cc78ae92c21eb956faa7a6cca8db": {
    "le": "2026-11-24",
@@ -5815,6 +5775,46 @@
   "LBA|6b279276c1b7c9a2b4a98410": {
    "le": "2026-12-20",
    "motif": "employeur hors perimetre (VITALLIANCE)"
+  },
+  "LBA|6b28f808c1b7c9a2b4a9d88f": {
+   "le": "2026-12-21",
+   "motif": "contrat non alternance"
+  },
+  "LBA|6b28f8caec80293a23cc33fb": {
+   "le": "2026-12-21",
+   "motif": "contrat non alternance"
+  },
+  "LBA|6b28f8fbec80293a23cc340f": {
+   "le": "2026-12-21",
+   "motif": "contrat non alternance"
+  },
+  "LBA|6b28f926ec80293a23cc3421": {
+   "le": "2026-12-21",
+   "motif": "contrat non alternance"
+  },
+  "LBA|6b28f988ec80293a23cc3452": {
+   "le": "2026-12-21",
+   "motif": "metier d'execution (technicien)"
+  },
+  "LBA|6b28fae0ec80293a23cc34e1": {
+   "le": "2026-12-21",
+   "motif": "contrat non alternance"
+  },
+  "LBA|6b28fd86c1b7c9a2b4a9db2f": {
+   "le": "2026-12-21",
+   "motif": "contrat non alternance"
+  },
+  "LBA|6b28fdfaec80293a23cc367b": {
+   "le": "2026-12-21",
+   "motif": "contrat non alternance"
+  },
+  "LBA|6b28ff80c1b7c9a2b4a9dc64": {
+   "le": "2026-12-21",
+   "motif": "contrat non alternance"
+  },
+  "LBA|6b28ffbcec80293a23cc372c": {
+   "le": "2026-12-21",
+   "motif": "contrat non alternance"
   },
   "MAIL|014cc6a77c04d036": {
    "le": "2026-11-13",
