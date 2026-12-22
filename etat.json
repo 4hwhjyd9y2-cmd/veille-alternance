@@ -1,6 +1,6 @@
 {
  "dernier_mail": "2026-12-18",
- "dernier_passage": "2026-12-21",
+ "dernier_passage": "2026-12-22",
  "pannes": {
   "Hellowork": "2026-12-18"
  },
@@ -4044,10 +4044,6 @@
    "le": "2026-10-03",
    "motif": "commune trop loin (ancenis)"
   },
-  "JOBIJOBA_EIFFAGE|54/c6bd02d5f1e8bc50857f2f159f626772": {
-   "le": "2026-09-29",
-   "motif": "commune trop loin (ancenis)"
-  },
   "JOBIJOBA_EIFFAGE|54/cfd816ca083d6a032719a0f900817b2e": {
    "le": "2026-10-23",
    "motif": "commune trop loin (ancenis)"
@@ -4064,26 +4060,6 @@
    "le": "2026-10-23",
    "motif": "commune trop loin (ancenis)"
   },
-  "JOBIJOBA_EIFFAGE|54/e8280f1e9e1c3794cc2153ef98b6a0d6": {
-   "le": "2026-09-29",
-   "motif": "commune trop loin (ancenis)"
-  },
-  "JOBIJOBA_EIFFAGE|54/eb879bf31e078bfebc31081ebdcf3b60": {
-   "le": "2026-09-29",
-   "motif": "commune trop loin (ancenis)"
-  },
-  "JOBIJOBA_EIFFAGE|54/ef7316439a945f0cedbb61e849b0d26c": {
-   "le": "2026-09-29",
-   "motif": "contrat non alternance"
-  },
-  "JOBIJOBA_EIFFAGE|54/f6e579ea2fc1316898e1baf4f7c48e4d": {
-   "le": "2026-09-29",
-   "motif": "commune trop loin (ancenis)"
-  },
-  "JOBIJOBA_EIFFAGE|54/f6f1edfe25605b55afdb6ba16af75f19": {
-   "le": "2026-09-29",
-   "motif": "commune trop loin (ancenis)"
-  },
   "JOBIJOBA_EIFFAGE|54/f9f0b62af76efb9ac27f96ec60553ad3": {
    "le": "2026-10-11",
    "motif": "employeur hors perimetre (Golden Bees)"
@@ -4095,22 +4071,6 @@
   "JOBIJOBA_ENGIE|54/07482225d30f65640813f73342e5900a": {
    "le": "2026-10-01",
    "motif": "fonction support (commercial)"
-  },
-  "JOBIJOBA_ENGIE|54/3e88d0d238f50082a9d95043dd99f481": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
-  "JOBIJOBA_ENGIE|54/57d32e16aa58c708209ec5349a7f6202": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
-  "JOBIJOBA_ENGIE|54/58fb29c7f755ac44a2d01d47426c1234": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
-  "JOBIJOBA_ENGIE|54/5a793a71bbf75f1489c64cd8a42253cd": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
   },
   "JOBIJOBA_ENGIE|54/90115cfd5071b8a878221fe9b3c90d75": {
    "le": "2026-10-13",
@@ -4464,6 +4424,10 @@
    "le": "2026-12-17",
    "motif": "employeur hors perimetre (Pigier)"
   },
+  "JOBIJOBA|54/3e88d0d238f50082a9d95043dd99f481": {
+   "le": "2026-12-22",
+   "motif": "annonce de plus de 30 jours (2026-11-10)"
+  },
   "JOBIJOBA|54/3fd99273bb8be1644d29fe5355f74e69": {
    "le": "2026-12-18",
    "motif": "retenue"
@@ -4487,6 +4451,10 @@
   "JOBIJOBA|54/47f833dd1ce61778afe2396bb5da9c5e": {
    "le": "2026-11-06",
    "motif": "commune trop loin (pornic)"
+  },
+  "JOBIJOBA|54/4d14ba87832de6f1eb9954b050421c7a": {
+   "le": "2026-12-22",
+   "motif": "employeur hors perimetre (Aéroports du Grand Ouest)"
   },
   "JOBIJOBA|54/4d9a9d42195b980889c2709b4f70aa7f": {
    "le": "2026-12-11",
@@ -4552,6 +4520,14 @@
    "le": "2026-12-06",
    "motif": "employeur hors perimetre (inconnu)"
   },
+  "JOBIJOBA|54/6b7b8ecddf2d69fef35c1c7de4ce7303": {
+   "le": "2026-12-22",
+   "motif": "employeur hors perimetre (Aéroports du Grand Ouest)"
+  },
+  "JOBIJOBA|54/6b88debf1216ae8e8994a436d949d139": {
+   "le": "2026-12-22",
+   "motif": "employeur hors perimetre (Aéroports du Grand Ouest)"
+  },
   "JOBIJOBA|54/6d58fab384af81d3f400881815dc31a4": {
    "le": "2026-12-03",
    "motif": "fonction support (controleur de gestion)"
@@ -4588,6 +4564,10 @@
    "le": "2026-12-17",
    "motif": "employeur hors perimetre (Spie Batignolles)"
   },
+  "JOBIJOBA|54/8075afc65d31c980ce3d05d8fc77d27b": {
+   "le": "2026-12-22",
+   "motif": "annonce de plus de 30 jours (2026-11-10)"
+  },
   "JOBIJOBA|54/8493a6882d91db46d9cb744b98eb16b1": {
    "le": "2026-12-05",
    "motif": "employeur hors perimetre (Sup de Vinci Nantes)"
@@ -4603,6 +4583,10 @@
   "JOBIJOBA|54/8ec427628cbe444e73f40a7391792e3e": {
    "le": "2026-10-29",
    "motif": "employeur hors perimetre (STADE FORMATION)"
+  },
+  "JOBIJOBA|54/907e61d1ebf7325d5c513b1ff67b9cbf": {
+   "le": "2026-12-22",
+   "motif": "annonce de plus de 30 jours (2026-11-10)"
   },
   "JOBIJOBA|54/910651e7273dd8c5367dfee644af8087": {
    "le": "2026-10-29",
@@ -4636,6 +4620,10 @@
    "le": "2026-10-29",
    "motif": "employeur hors perimetre (Stade Formation)"
   },
+  "JOBIJOBA|54/9ee067708f05972fbf6a8e33305e8827": {
+   "le": "2026-12-22",
+   "motif": "employeur hors perimetre (Aéroports du Grand Ouest)"
+  },
   "JOBIJOBA|54/a1188291759d23b5dd9c0f7eb69b7423": {
    "le": "2026-12-15",
    "motif": "commune hors Nantes (Pays de la Loire)"
@@ -4643,6 +4631,10 @@
   "JOBIJOBA|54/a526c1da666aaed259bc2f9f8fc7bb80": {
    "le": "2026-10-29",
    "motif": "commune trop loin (chateaubriant)"
+  },
+  "JOBIJOBA|54/a8b162d47eb19735f38c7fe462d3d390": {
+   "le": "2026-12-22",
+   "motif": "annonce de plus de 30 jours (2026-11-10)"
   },
   "JOBIJOBA|54/a8b3776c24bc7e4cf833c9c9f3ac61b0": {
    "le": "2026-12-03",
@@ -4699,6 +4691,10 @@
   "JOBIJOBA|54/c047761440b17f4965b29eac4e8381e6": {
    "le": "2026-11-04",
    "motif": "employeur hors perimetre (Adecco)"
+  },
+  "JOBIJOBA|54/c13f8fb3196bf2f3e871971daf889b59": {
+   "le": "2026-12-22",
+   "motif": "employeur hors perimetre (Mondelez)"
   },
   "JOBIJOBA|54/c2a9c4aea8a6a84efda83785a62f5d10": {
    "le": "2026-10-29",
@@ -5814,6 +5810,10 @@
   },
   "LBA|6b28ffbcec80293a23cc372c": {
    "le": "2026-12-21",
+   "motif": "contrat non alternance"
+  },
+  "LBA|6b2a45b1c1b7c9a2b4aa3d34": {
+   "le": "2026-12-22",
    "motif": "contrat non alternance"
   },
   "MAIL|014cc6a77c04d036": {
