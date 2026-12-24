@@ -1,6 +1,6 @@
 {
  "dernier_mail": "2026-12-18",
- "dernier_passage": "2026-12-23",
+ "dernier_passage": "2026-12-24",
  "pannes": {
   "Hellowork": "2026-12-18"
  },
@@ -3808,29 +3808,13 @@
    "le": "2026-10-19",
    "motif": "commune trop loin (la baule)"
   },
-  "JOBIJOBA_EDF|54/277247741b877bcbdf080d08d71d1dff": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
   "JOBIJOBA_EDF|54/296b27c3e6fc82542aead4688b7cd209": {
    "le": "2026-10-17",
    "motif": "commune trop loin (la baule)"
   },
-  "JOBIJOBA_EDF|54/375293a11026d2ca260456a5f517f025": {
-   "le": "2026-09-29",
-   "motif": "commune hors Nantes (Pays de la Loire)"
-  },
-  "JOBIJOBA_EDF|54/42de65bda4bac45908b2446153f838bd": {
-   "le": "2026-09-29",
-   "motif": "commune hors Nantes (Pays de la Loire)"
-  },
   "JOBIJOBA_EDF|54/44e42b46e8787e1f6d8683e1ca3a73e7": {
    "le": "2026-10-25",
    "motif": "metier d'execution (bobinier)"
-  },
-  "JOBIJOBA_EDF|54/7184e1e4ea04290a4d01be8bd5c575c1": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
   },
   "JOBIJOBA_EDF|54/7c9cd3c8daa611fc6c49cef98e96a2d1": {
    "le": "2026-10-07",
@@ -3888,10 +3872,6 @@
    "le": "2026-10-03",
    "motif": "commune trop loin (ancenis)"
   },
-  "JOBIJOBA_EIFFAGE|54/186a293bb606c7562f7d60978d87e5ef": {
-   "le": "2026-09-29",
-   "motif": "commune trop loin (ancenis)"
-  },
   "JOBIJOBA_EIFFAGE|54/1ae37c41c2be8a2e66473c49d4ec29c5": {
    "le": "2026-10-05",
    "motif": "commune trop loin (ancenis)"
@@ -3907,10 +3887,6 @@
   "JOBIJOBA_EIFFAGE|54/27acbe93afb931c2bb4c2cd4ff255dd5": {
    "le": "2026-10-05",
    "motif": "commune trop loin (ancenis)"
-  },
-  "JOBIJOBA_EIFFAGE|54/2a980bf84a09b42eaa09f69edd4970e0": {
-   "le": "2026-09-29",
-   "motif": "commune trop loin (saint-nazaire)"
   },
   "JOBIJOBA_EIFFAGE|54/2c5c6c09743979c2a44d20bc239c1846": {
    "le": "2026-10-05",
@@ -3944,20 +3920,12 @@
    "le": "2026-10-03",
    "motif": "commune trop loin (ancenis)"
   },
-  "JOBIJOBA_EIFFAGE|54/5f05d55fe17a62135bcd50ae3b4ed79b": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
   "JOBIJOBA_EIFFAGE|54/69d76c199dddf0f5321fba751d3f6307": {
    "le": "2026-10-11",
    "motif": "employeur hors perimetre (Golden Bees)"
   },
   "JOBIJOBA_EIFFAGE|54/6cc8859c30995b19f027a956fe0dec91": {
    "le": "2026-10-05",
-   "motif": "commune trop loin (ancenis)"
-  },
-  "JOBIJOBA_EIFFAGE|54/72d4165ff34a32ff334c662a25e35c4f": {
-   "le": "2026-09-29",
    "motif": "commune trop loin (ancenis)"
   },
   "JOBIJOBA_EIFFAGE|54/74e9740b559951abd748e2b52d9c8b11": {
@@ -4372,6 +4340,10 @@
    "le": "2026-11-06",
    "motif": "employeur hors perimetre (Adecco)"
   },
+  "JOBIJOBA|54/36ba4ad5a3c13e3e296c49bb34c5a9db": {
+   "le": "2026-12-24",
+   "motif": "employeur hors perimetre (Chantiers De L&apos;Atlantique)"
+  },
   "JOBIJOBA|54/37838e6fc5a65ca79ed661594d157cdd": {
    "le": "2026-12-07",
    "motif": "employeur hors perimetre (Sup de Vinci Rennes)"
@@ -4419,6 +4391,10 @@
   "JOBIJOBA|54/47f833dd1ce61778afe2396bb5da9c5e": {
    "le": "2026-11-06",
    "motif": "commune trop loin (pornic)"
+  },
+  "JOBIJOBA|54/4a7a339a35a70ff0ecff9e58504375b2": {
+   "le": "2026-12-24",
+   "motif": "metier d'execution (negociateur)"
   },
   "JOBIJOBA|54/4d14ba87832de6f1eb9954b050421c7a": {
    "le": "2026-12-22",
@@ -4475,6 +4451,10 @@
   "JOBIJOBA|54/5c14249fac01e096db194386898ddd17": {
    "le": "2026-10-30",
    "motif": "metier d'execution (tuyauteur)"
+  },
+  "JOBIJOBA|54/5f4cfc67eb65ccdc430a830d9ace6781": {
+   "le": "2026-12-24",
+   "motif": "commune trop loin (saint-nazaire)"
   },
   "JOBIJOBA|54/5f51abd32845f6d5d52a580e5219cece": {
    "le": "2026-11-12",
@@ -4608,6 +4588,10 @@
    "le": "2026-12-15",
    "motif": "commune hors Nantes (Pays de la Loire)"
   },
+  "JOBIJOBA|54/a1ff1042eb2dded32c3ff5abd4f56d71": {
+   "le": "2026-12-24",
+   "motif": "annonce de plus de 30 jours (2026-09-06)"
+  },
   "JOBIJOBA|54/a526c1da666aaed259bc2f9f8fc7bb80": {
    "le": "2026-10-29",
    "motif": "commune trop loin (chateaubriant)"
@@ -4675,6 +4659,10 @@
   "JOBIJOBA|54/c047761440b17f4965b29eac4e8381e6": {
    "le": "2026-11-04",
    "motif": "employeur hors perimetre (Adecco)"
+  },
+  "JOBIJOBA|54/c127073530eae8a2ab274cfd6cc2c514": {
+   "le": "2026-12-24",
+   "motif": "employeur hors perimetre (inconnu)"
   },
   "JOBIJOBA|54/c13f8fb3196bf2f3e871971daf889b59": {
    "le": "2026-12-22",
@@ -5815,6 +5803,18 @@
   "LBA|6b2b86a5ec80293a23ccec62": {
    "le": "2026-12-23",
    "motif": "fonction support (gestion des contrats)"
+  },
+  "LBA|6b2bd33bc1b7c9a2b4aaafcc": {
+   "le": "2026-12-24",
+   "motif": "contrat non alternance"
+  },
+  "LBA|6b2c55e75b84e845d6feaf6d": {
+   "le": "2026-12-24",
+   "motif": "employeur hors perimetre (ADC)"
+  },
+  "LBA|6b2c55e75b84e845d6feaf6e": {
+   "le": "2026-12-24",
+   "motif": "employeur hors perimetre (ADC NANTES)"
   },
   "MAIL|014cc6a77c04d036": {
    "le": "2026-11-13",
