@@ -1,8 +1,9 @@
 {
- "dernier_mail": "2026-12-18",
- "dernier_passage": "2026-12-24",
+ "dernier_mail": "2026-12-25",
+ "dernier_passage": "2026-12-25",
  "pannes": {
-  "Hellowork": "2026-12-18"
+  "Hellowork": "2026-12-25",
+  "La bonne alternance": "2026-12-25"
  },
  "signatures": {
   "Bouygues|stagiaire ingenieur d etudes cvc": "2026-11-14",
@@ -3796,10 +3797,6 @@
    "le": "2026-10-03",
    "motif": "employeur hors perimetre (Dycom Industries, Inc.)"
   },
-  "JOBIJOBA_EDF|54/09cfa3a8093c6e06bedfd1514182d77c": {
-   "le": "2026-09-29",
-   "motif": "contrat non alternance"
-  },
   "JOBIJOBA_EDF|54/10911b48a3c39170a1338c45c2b2c057": {
    "le": "2026-10-07",
    "motif": "contrat non alternance"
@@ -4587,6 +4584,10 @@
   "JOBIJOBA|54/a1188291759d23b5dd9c0f7eb69b7423": {
    "le": "2026-12-15",
    "motif": "commune hors Nantes (Pays de la Loire)"
+  },
+  "JOBIJOBA|54/a16832f148d69f17345e8fa360f18feb": {
+   "le": "2026-12-25",
+   "motif": "employeur hors perimetre (Crit)"
   },
   "JOBIJOBA|54/a1ff1042eb2dded32c3ff5abd4f56d71": {
    "le": "2026-12-24",
