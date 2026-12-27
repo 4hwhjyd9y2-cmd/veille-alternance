@@ -1,6 +1,6 @@
 {
  "dernier_mail": "2026-12-25",
- "dernier_passage": "2026-12-26",
+ "dernier_passage": "2026-12-27",
  "pannes": {
   "Hellowork": "2026-12-25"
  },
@@ -3788,10 +3788,6 @@
    "le": "2026-10-09",
    "motif": "employeur hors perimetre (AFPA Entreprises)"
   },
-  "JOBIJOBA_BOUYGUES|54/db85dc69fd572551e73477e9d2ca4484": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
   "JOBIJOBA_BOUYGUES|54/f35812e52137434fe3008ede0c68037d": {
    "le": "2026-10-03",
    "motif": "employeur hors perimetre (Dycom Industries, Inc.)"
@@ -5815,6 +5811,10 @@
   "LBA|6b2c55e75b84e845d6feaf6e": {
    "le": "2026-12-24",
    "motif": "employeur hors perimetre (ADC NANTES)"
+  },
+  "LBA|6b304a01072bc30ac0b547b3": {
+   "le": "2026-12-27",
+   "motif": "employeur hors perimetre (FORMAPOSTE MIDI ATLANTIQUE)"
   },
   "MAIL|014cc6a77c04d036": {
    "le": "2026-11-13",
