@@ -1,6 +1,6 @@
 {
  "dernier_mail": "2026-12-25",
- "dernier_passage": "2026-12-29",
+ "dernier_passage": "2026-12-30",
  "pannes": {
   "Hellowork": "2026-12-25"
  },
@@ -3771,18 +3771,6 @@
    "le": "2026-09-29",
    "motif": "date introuvable"
   },
-  "JOBIJOBA_BOUYGUES|54/7cf2c30a6fb81e18a6b335be8b5e7431": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
-  "JOBIJOBA_BOUYGUES|54/af4211651924b33ab5be16d317121976": {
-   "le": "2026-09-29",
-   "motif": "contrat non alternance"
-  },
-  "JOBIJOBA_BOUYGUES|54/bf0a7af4fb2813f1120eb8aafac1d098": {
-   "le": "2026-09-29",
-   "motif": "metier d'execution (technicien)"
-  },
   "JOBIJOBA_BOUYGUES|54/d785afc83ca7bf1774f9640b5a0357ec": {
    "le": "2026-10-09",
    "motif": "employeur hors perimetre (AFPA Entreprises)"
@@ -4202,6 +4190,10 @@
   "JOBIJOBA|54/085e7a8b8d38caa3f4d0bdd521df58f5": {
    "le": "2026-11-02",
    "motif": "employeur hors perimetre (Sup de Vinci Nantes)"
+  },
+  "JOBIJOBA|54/08714e7402b9dfbf48755f1bacaa148b": {
+   "le": "2026-12-30",
+   "motif": "employeur hors perimetre (Portzamparc)"
   },
   "JOBIJOBA|54/0d14db8acaaeab96c5f739228993c9f2": {
    "le": "2026-10-29",
@@ -5815,6 +5807,10 @@
    "le": "2026-12-27",
    "motif": "employeur hors perimetre (FORMAPOSTE MIDI ATLANTIQUE)"
   },
+  "LBA|6b34c1e9fe8942750e06e2c6": {
+   "le": "2026-12-30",
+   "motif": "employeur hors perimetre (VITALLIANCE)"
+  },
   "MAIL|014cc6a77c04d036": {
    "le": "2026-11-13",
    "motif": "domaine hors cible"
@@ -5865,6 +5861,10 @@
   },
   "MAIL|3025b0b20ff41ab4": {
    "le": "2026-11-26",
+   "motif": "employeur hors perimetre (inconnu)"
+  },
+  "MAIL|32f4a40d049385ae": {
+   "le": "2026-12-30",
    "motif": "employeur hors perimetre (inconnu)"
   },
   "MAIL|3f08235d8510a4d6": {
