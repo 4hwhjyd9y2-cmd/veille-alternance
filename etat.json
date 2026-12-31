@@ -1,8 +1,9 @@
 {
- "dernier_mail": "2026-12-25",
- "dernier_passage": "2026-12-30",
+ "dernier_mail": "2026-12-31",
+ "dernier_passage": "2026-12-31",
  "pannes": {
-  "Hellowork": "2026-12-25"
+  "Hellowork": "2026-12-31",
+  "La bonne alternance": "2026-12-31"
  },
  "signatures": {
   "Bouygues|stagiaire ingenieur d etudes cvc": "2026-11-14",
@@ -3755,10 +3756,6 @@
    "le": "2026-09-29",
    "motif": "employeur hors perimetre (Adecco)"
   },
-  "JOBIJOBA_BOUYGUES|54/0d78f4d00be196707c776b9eb55bea37": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
-  },
   "JOBIJOBA_BOUYGUES|54/19cb97282cee44c20368b371a6291854": {
    "le": "2026-10-09",
    "motif": "employeur hors perimetre (AFPA Entreprises)"
@@ -3766,10 +3763,6 @@
   "JOBIJOBA_BOUYGUES|54/38751b8119fd39343759dc0b92a47c48": {
    "le": "2026-10-09",
    "motif": "employeur hors perimetre (AFPA Entreprises)"
-  },
-  "JOBIJOBA_BOUYGUES|54/4bd63e715f69969aeb06532e48f5913e": {
-   "le": "2026-09-29",
-   "motif": "date introuvable"
   },
   "JOBIJOBA_BOUYGUES|54/d785afc83ca7bf1774f9640b5a0357ec": {
    "le": "2026-10-09",
@@ -4503,6 +4496,10 @@
    "le": "2026-11-08",
    "motif": "niveau cap "
   },
+  "JOBIJOBA|54/7cf2c30a6fb81e18a6b335be8b5e7431": {
+   "le": "2026-12-31",
+   "motif": "annonce de plus de 30 jours (2026-03-06)"
+  },
   "JOBIJOBA|54/7dbcbea23f2ea730b688eb40e6fe84be": {
    "le": "2026-12-17",
    "motif": "employeur hors perimetre (Spie Batignolles)"
@@ -4610,6 +4607,10 @@
   "JOBIJOBA|54/acc13e4cd26f3fcd08ae29312d741500": {
    "le": "2026-11-04",
    "motif": "employeur hors perimetre (Adecco)"
+  },
+  "JOBIJOBA|54/af4211651924b33ab5be16d317121976": {
+   "le": "2026-12-31",
+   "motif": "contrat non alternance"
   },
   "JOBIJOBA|54/b579358df58866838aadb8d97eadf886": {
    "le": "2026-11-12",
