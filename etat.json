@@ -1,6 +1,6 @@
 {
  "dernier_mail": "2026-12-31",
- "dernier_passage": "2026-12-31",
+ "dernier_passage": "2027-01-01",
  "pannes": {
   "Hellowork": "2026-12-31",
   "La bonne alternance": "2026-12-31"
@@ -3740,21 +3740,9 @@
    "le": "2026-09-29",
    "motif": "employeur hors perimetre (inconnu)"
   },
-  "JOBIJOBA_AIRBUS|54/ee0aacd5fd0ce0b50d084de5f237ff04": {
-   "le": "2026-09-29",
-   "motif": "employeur hors perimetre (inconnu)"
-  },
-  "JOBIJOBA_AIRBUS|54/f112596215ac975c21185ac252d49ed1": {
-   "le": "2026-09-29",
-   "motif": "employeur hors perimetre (Adecco)"
-  },
   "JOBIJOBA_AIRBUS|54/f82dedc7fec919d5da094ab3ea5130e5": {
    "le": "2026-10-03",
    "motif": "employeur hors perimetre (Manpower)"
-  },
-  "JOBIJOBA_AIRBUS|54/fce7d1fd24a86a8dd1652a83f98438ae": {
-   "le": "2026-09-29",
-   "motif": "employeur hors perimetre (Adecco)"
   },
   "JOBIJOBA_BOUYGUES|54/19cb97282cee44c20368b371a6291854": {
    "le": "2026-10-09",
@@ -4196,6 +4184,10 @@
    "le": "2026-12-11",
    "motif": "employeur hors perimetre (Sup De Vinci Nantes)"
   },
+  "JOBIJOBA|54/0d78f4d00be196707c776b9eb55bea37": {
+   "le": "2027-01-01",
+   "motif": "annonce de plus de 30 jours (2026-03-06)"
+  },
   "JOBIJOBA|54/0e2c254dd24352899a34be94f75198ab": {
    "le": "2026-10-29",
    "motif": "domaine hors cible"
@@ -4371,6 +4363,10 @@
   "JOBIJOBA|54/4a7a339a35a70ff0ecff9e58504375b2": {
    "le": "2026-12-24",
    "motif": "metier d'execution (negociateur)"
+  },
+  "JOBIJOBA|54/4bd63e715f69969aeb06532e48f5913e": {
+   "le": "2027-01-01",
+   "motif": "annonce de plus de 30 jours (2026-03-06)"
   },
   "JOBIJOBA|54/4d14ba87832de6f1eb9954b050421c7a": {
    "le": "2026-12-22",
@@ -5978,6 +5974,10 @@
   },
   "MAIL|c95904e0983f597b": {
    "le": "2026-11-13",
+   "motif": "contrat non alternance"
+  },
+  "MAIL|c95c9442d91b756a": {
+   "le": "2027-01-01",
    "motif": "contrat non alternance"
   },
   "MAIL|de671cb0b53f04f3": {
