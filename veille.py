@@ -10,7 +10,8 @@ Fonctionnement
      JobPosting (le meme que celui lu par Google), ce qui rend le script
      insensible aux changements de mise en page
   4. applique les filtres : employeur, contrat, commune, niveau, domaine
-  5. envoie un mail, met a jour etat.json et offres.json
+  5. envoie le recap du jour a 8h, meme sans nouveaute, et met a jour
+     etat.json et offres.json
 
 Usage
   python veille.py            passage normal
@@ -53,7 +54,12 @@ TIMEOUT = 30
 MAX_FICHES_PAR_PASSAGE = 200      # plafond de securite
 BUDGET_SECONDES = 20 * 60         # le vrai garde-fou : on s'arrete au temps
 AGE_MAX_JOURS = 30                # une annonce plus vieille est ignoree
-HEURE_PASSAGE = 8                 # heure de Paris du passage quotidien
+HEURE_ENVOI = 8                   # heure de Paris du recap quotidien
+DEBUT_COLLECTE = (7, 30)          # un lancement planifie plus tot attend le suivant
+RAPPEL_JOURS = 30                 # duree de rappel d'une offre deja signalee
+MAIL_ESSAIS = 3
+MAIL_PAUSE = 60                   # secondes entre deux essais d'envoi
+AUTRES_MAX_MAIL = 10              # offres « A regarder » detaillees dans le mail
 
 DOSSIER = os.path.dirname(os.path.abspath(__file__))
 FICHIER_ETAT = os.path.join(DOSSIER, "etat.json")
@@ -117,7 +123,18 @@ EMPLOYEURS_KO = [
     "adecco", "manpower", "randstad", "proman", "synergie", "daher", "temporis",
     "portzamparc", "bnp paribas", "actual", "start people", "supplay", "crit",
     "iscod", "studi", "walt", "openclassrooms", "cesi", "cci formation",
+    "experis", "expectra", "page personnel", "michael page", "meteojob", "igefi",
 ]
+
+# Les autres employeurs de Nantes : leurs offres passent les memes filtres, en
+# plus severe (voir verifier), et vont dans la section « A regarder » du mail.
+AUTRE_EMPLOYEUR = "Autre employeur"
+# dans EMPLOYEURS_KO pour leur nom proche d'un groupe suivi, mais ce sont de
+# vrais employeurs : acceptes dans « A regarder »
+HOMONYMES = ["spie batignolles", "daher"]
+# mots d'un nom d'employeur qui trahissent une ecole ou une agence
+MOTS_EMPLOYEUR_KO = {"cfa", "ecole", "ecoles", "formation", "formations", "campus", "school",
+                     "academy", "institut", "greta", "interim", "recrutement", "recruitment"}
 
 # Noms d'employeur qui n'en sont pas : Jobijoba declare parfois « Stage »
 # comme employeur d'une offre Veolia. Le nom est alors oublie, et l'employeur
@@ -207,9 +224,9 @@ ORDRE_FAMILLES = ("projet", "energie", "qse", "technique")
 
 NOMS_DOMAINES = {
     "technique": "Technique",
-    "energie": "Performance energetique et EnR",
+    "energie": "Performance énergétique et EnR",
     "projet": "Conduite de projet et d'affaires",
-    "qse": "QSE et amelioration continue",
+    "qse": "QSE et amélioration continue",
 }
 
 DOMAINE_KO = [
@@ -223,6 +240,14 @@ DOMAINE_KO = [
     "chargee de clientele", "charge de clientele", "relation client", "back office",
     "gestion des contrats", "appui a la gestion", "gestion administrative",
     "administration du personnel",
+]
+
+# en plus de DOMAINE_KO, pour les seuls autres employeurs : « chef de projet »
+# y designe le plus souvent un poste d'informatique ou de communication
+DOMAINE_KO_AUTRES = [
+    "it", "si", "crm", "erp", "web", "data", "ux", "ui", "digital", "informatique", "logiciel",
+    "software", "cybersecurite", "devops", "cloud", "evenementiel", "bancaire", "banque",
+    "immobilier", "e-commerce", "tourisme", "pedagogique", "editorial", "social",
 ]
 
 METIERS_KO = [
@@ -384,6 +409,8 @@ LBA_URL = "https://api.apprentissage.beta.gouv.fr/api/job/v1/search"
 # RH Alternance, etc. doivent prouver l'alternance par leur texte. Le partenaire
 # est note dans le journal (« via ... ») pour verifier ce choix.
 LBA_PARTENAIRES_FIABLES = ("bonne alternance",)
+LBA_ESSAIS = 3
+LBA_PAUSE = 20                    # secondes entre deux essais
 
 # France Travail, API Offres d'emploi v2 : application declaree sur
 # francetravail.io, secrets FT_CLIENT_ID et FT_CLIENT_SECRET.
@@ -394,8 +421,8 @@ FT_RECHERCHE = "https://api.francetravail.io/partenaire/offresdemploi/v2/offres/
 FT_COMMUNE_NANTES = "44109"       # code INSEE
 FT_PAR_PAGE = 150                 # maximum autorise par requete
 
-GROUPES_BILAN = list(EMPLOYEURS) + ["HelloWork", "La bonne alternance", "France Travail",
-                                    "Alertes mail"]
+NOMS_SITES = {"jobijoba": "Jobijoba", "hellowork": "HelloWork"}
+REFUS_MAX = 3                     # pages refusees de suite avant d'abandonner un site
 
 def texte_brut(valeur):
     """Texte sans balises, meme quand le HTML arrive echappe (&lt;p&gt;) une ou
@@ -426,18 +453,41 @@ def fiche_api(url, titre, employeurs, commune, date, contrat, description):
 def _ref_api(valeur):
     return re.sub(r"[^A-Za-z0-9_.:-]", "_", str(valeur))
 
+def lire_lba(cle):
+    """La reponse de l'API, ou None. Fin decembre 2026, elle a renvoye quatre
+    fois un contenu illisible avec un code 200 : on reessaie, et le journal dit
+    ce qui est arrive, sans jamais citer la cle."""
+    for essai in range(LBA_ESSAIS):
+        if essai:
+            time.sleep(LBA_PAUSE)
+        try:
+            r = requests.get(LBA_URL, timeout=TIMEOUT, headers={
+                "Authorization": "Bearer " + cle, "Accept": "application/json"}, params={
+                "latitude": NANTES_GPS[0], "longitude": NANTES_GPS[1], "radius": RAYON_KM,
+                "target_diploma_level": "7"})
+        except requests.RequestException as e:
+            log("  La bonne alternance : echec (%s)" % type(e).__name__)
+            continue
+        time.sleep(DELAI_ENTRE_REQUETES)
+        if r.status_code != 200:
+            log("  La bonne alternance : code %s" % r.status_code)
+            if r.status_code in (401, 403):
+                return None
+            continue
+        try:
+            return r.json()
+        except ValueError as e:
+            log("  La bonne alternance : reponse illisible (%s, %d octets, %s)"
+                % (r.headers.get("Content-Type"), len(r.content), str(e)[:80]))
+    return None
+
 def offres_lba(cle):
     """Renvoie [(reference, fiche)] depuis La bonne alternance."""
-    r = requests.get(LBA_URL, timeout=TIMEOUT, headers={
-        "Authorization": "Bearer " + cle, "Accept": "application/json"}, params={
-        "latitude": NANTES_GPS[0], "longitude": NANTES_GPS[1], "radius": RAYON_KM,
-        "target_diploma_level": "7"})
-    time.sleep(DELAI_ENTRE_REQUETES)
-    if r.status_code != 200:
-        log("  La bonne alternance : code %s" % r.status_code)
+    donnees = lire_lba(cle)
+    if donnees is None:
         return None
     offres = []
-    for job in r.json().get("jobs") or []:
+    for job in donnees.get("jobs") or []:
         ident = job.get("identifier") or {}
         ref = ident.get("id") or "%s:%s" % (ident.get("partner_label", ""),
                                              ident.get("partner_job_id", ""))
@@ -1044,8 +1094,23 @@ def trouver_groupe(fiche):
             return groupe
     return None
 
+def autre_employeur(fiche):
+    """Vrai si un employeur hors des groupes suivis peut aller dans « A
+    regarder » : ni agence, ni organisme de formation."""
+    nom = sans_accents(fiche["employeur_declare"])
+    if contient_mot(nom, HOMONYMES):
+        return True
+    if MOTS_EMPLOYEUR_KO & set(re.findall(r"[a-z0-9]+", nom)):
+        return False
+    base = nom + " " + fiche["titre"]
+    if not nom:
+        base += " " + fiche.get("titre_brut", "") + " " + fiche["description"][:1500]
+        base += " " + fiche.get("texte", "")[:800]
+    return not contient_mot(base, EMPLOYEURS_KO)
+
 def verifier(fiche):
-    """Renvoie (groupe, famille) si l'offre est retenue, sinon (None, motif)."""
+    """Renvoie (groupe, famille) si l'offre est retenue, sinon (None, motif).
+    Le groupe vaut AUTRE_EMPLOYEUR pour une offre de la section « A regarder »."""
     titre = fiche["titre"]
     tout = " ".join([fiche["employeur_declare"], titre, fiche.get("titre_brut", ""),
                      fiche["contrat"], fiche["description"]])
@@ -1053,8 +1118,11 @@ def verifier(fiche):
     if fiche.get("lien_ko"):
         return None, "lien de suivi non resolu"
     groupe = trouver_groupe(fiche)
-    if not groupe:
-        return None, "employeur hors perimetre (%s)" % (fiche["employeur_declare"] or "inconnu")
+    autre = not groupe
+    if autre:
+        if not autre_employeur(fiche):
+            return None, "employeur ecarte (%s)" % (fiche["employeur_declare"] or "inconnu")
+        groupe = AUTRE_EMPLOYEUR
 
     struct = sans_accents(fiche["contrat"])
     if "intern" in struct and "apprentice" not in struct:
@@ -1107,8 +1175,14 @@ def verifier(fiche):
     mauvais = contient_mot(texte_niveau, NIVEAU_KO)
     if mauvais and not bon:
         return None, "niveau %s" % mauvais
+    # hors des groupes suivis, le niveau doit etre prouve : annonce dans le
+    # titre, ou dans la description sans aucun niveau inferieur a cote
+    if autre:
+        prouve = NIVEAU_OK + ["master"]
+        if not contient_mot(titre, prouve) and (mauvais or not contient_mot(texte_niveau, prouve)):
+            return None, "niveau non prouve, autre employeur"
 
-    support = contient_mot(titre, DOMAINE_KO)
+    support = contient_mot(titre, DOMAINE_KO + (DOMAINE_KO_AUTRES if autre else []))
     if support:
         return None, "fonction support (%s)" % support
 
@@ -1119,7 +1193,7 @@ def verifier(fiche):
         if contient_mot(titre, DOMAINES[cle]):
             famille = cle
             break
-    if not famille:
+    if not famille and not autre:    # un autre employeur doit le dire dans le titre
         for cle in ORDRE_FAMILLES:
             if contient_mot(fiche["description"][:3000], DOMAINES[cle]):
                 famille = cle
@@ -1140,16 +1214,22 @@ def charger_etat():
             with open(FICHIER_ETAT, encoding="utf-8") as f:
                 e = json.load(f)
             e.setdefault("vues", {})
-            e.setdefault("dernier_mail", "")
+            e.setdefault("signatures", {})
+            e.pop("pannes", None)        # rappel des pannes : a chaque mail depuis janvier 2027
+            e.pop("dernier_mail", None)  # regle des sept jours, supprimee elle aussi
+            # les offres ecartees pour leur seul employeur, avant la section
+            # « A regarder », meritent un nouvel examen
+            e["vues"] = {k: v for k, v in e["vues"].items()
+                         if not v.get("motif", "").startswith("employeur hors perimetre")}
             return e
         except Exception:
             pass
-    return {"vues": {}, "dernier_mail": ""}
+    return {"vues": {}, "signatures": {}}
 
 def ecrire_etat(etat):
     etat["dernier_passage"] = datetime.now(PARIS).strftime("%Y-%m-%d")
     limite = (datetime.now(timezone.utc) - timedelta(days=60)).strftime("%Y-%m-%d")
-    etat["signatures"] = {k: v for k, v in etat.get("signatures", {}).items() if v >= limite}
+    etat["signatures"] = {k: v for k, v in etat["signatures"].items() if v >= limite}
     # on garde les 1500 references les plus recentes
     vues = etat["vues"]
     if len(vues) > 1500:
@@ -1196,6 +1276,35 @@ def signature(fiche, groupe):
             break
     return (groupe + "|" + t[:40]).strip()
 
+OFFRE_RETIREE = ["offre n'est plus disponible", "offre n'est plus en ligne",
+                 "annonce n'est plus disponible", "annonce n'est plus en ligne",
+                 "offre a expire", "offre est expiree", "offre expiree", "offre pourvue"]
+
+def retiree(url):
+    """Vrai si la page dit que l'offre n'est plus en ligne. Dans le doute
+    (acces refuse, panne), l'offre est gardee."""
+    if not url or not autorise(url):
+        return False
+    try:
+        r = requests.get(url, headers=ENTETES, timeout=TIMEOUT)
+        time.sleep(DELAI_ENTRE_REQUETES)
+    except Exception:
+        return False
+    if r.status_code in (404, 410):
+        return True
+    texte = _texte_html(r.text)[:6000].replace("\u2019", "'")
+    return r.status_code == 200 and bool(contient_mot(texte, OFFRE_RETIREE))
+
+def offres_a_rappeler(donnees):
+    """Offres des groupes suivis signalees depuis moins de RAPPEL_JOURS."""
+    lot = []
+    for o in donnees["offres"]:
+        age = _age_jours(o.get("ajoutee"))
+        if o.get("groupe") != AUTRE_EMPLOYEUR and age is not None and age < RAPPEL_JOURS \
+                and not retiree(o.get("lien")):
+            lot.append(o)
+    return lot
+
 # --------------------------------------------------------------------------
 # Mail
 # --------------------------------------------------------------------------
@@ -1234,80 +1343,105 @@ def lien_suivi(url_suivi, offre):
     """Adresse de la page de suivi, ouverte directement sur la carte de l'offre."""
     return "%s#offre-%s" % (url_suivi, offre["id"]) if url_suivi else ""
 
-def rediger(retenues, stats, url_suivi, pannes=None):
-    par_famille = {}
-    for o in retenues:
-        par_famille.setdefault(o["famille"], []).append(o)
+MOIS_MAIL = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août",
+             "septembre", "octobre", "novembre", "décembre"]
 
-    lignes = []
-    html = []
-    if pannes:
-        lignes.append("SOURCES EN PANNE")
-        html.append("<h3>Sources en panne</h3><ul>")
-        for nom in sorted(pannes):
-            lignes.append("* %s : %s" % (nom, pannes[nom]))
-            html.append("<li><b>%s</b> : %s</li>" % (_html.escape(nom), _html.escape(pannes[nom])))
-        lignes.append("Les autres sources ont ete lues normalement.")
-        html.append("</ul><p>Les autres sources ont ete lues normalement.</p>")
-    for cle in ("technique", "energie", "projet", "qse"):
-        if cle not in par_famille:
-            continue
-        lignes.append("")
-        lignes.append(NOMS_DOMAINES[cle].upper())
-        html.append("<h3>%s</h3><ul>" % NOMS_DOMAINES[cle])
-        for o in par_famille[cle]:
-            lignes.append("")
-            lignes.append("* %s" % o["titre"])
-            lignes.append("  %s, %s" % (o["employeur"], o["commune"]))
-            lignes.append("  publiee le %s, niveau %s" % (o["publiee"] or "date inconnue", o["niveau"]))
-            if o["missions"]:
-                lignes.append("  %s" % o["missions"])
-            lignes.append("  %s" % o["lien"])
+def jour_fr(date_iso):
+    """« 2027-01-04 » devient « 4 janvier »."""
+    try:
+        d = datetime.strptime(date_iso, "%Y-%m-%d")
+    except (TypeError, ValueError):
+        return ""
+    return "%s %s" % ("1er" if d.day == 1 else d.day, MOIS_MAIL[d.month - 1])
+
+def pluriel(n, mot):
+    return "%d %s" % (n, " ".join(m + "s" for m in mot.split()) if n > 1 else mot)
+
+def details(o):
+    """Ligne « employeur, commune, publiee le..., niveau... » d'une offre."""
+    morceaux = [o["employeur"], re.sub(r" Pays de la Loire$", "", o["commune"])]
+    if jour_fr(o["publiee"]):
+        morceaux.append("publiée le " + jour_fr(o["publiee"]))
+    if o["niveau"] and o["niveau"] != "non precise":
+        morceaux.append("niveau " + o["niveau"].strip().replace("ingenieur", "ingénieur")
+                        .replace("ecole", "école").replace("diplome", "diplôme"))
+    return ", ".join(str(m) for m in morceaux if m)
+
+def rediger(offres, rappels, stats, url_suivi, pannes, jour):
+    """(objet, texte, html) du recap. offres : les nouvelles, groupes suivis et
+    autres employeurs ; rappels : celles des groupes suivis deja signalees."""
+    nouvelles = [o for o in offres if o["groupe"] != AUTRE_EMPLOYEUR]
+    autres = sorted((o for o in offres if o["groupe"] == AUTRE_EMPLOYEUR),
+                    key=lambda o: o["publiee"] or "", reverse=True)
+    lignes, html = [], []
+    e = lambda v: _html.escape(str(v or ""), quote=True)   # un titre peut contenir < ou &
+
+    def titre(t):
+        lignes.extend([""] * bool(lignes) + [t.upper()])
+        html.append("<h3>%s</h3>" % e(t))
+
+    def phrase(t):
+        lignes.append(t)
+        html.append("<p>%s</p>" % e(t))
+
+    def liste(lot, complet):
+        html.append("<ul>")
+        for o in lot:
             suivi = lien_suivi(url_suivi, o)
+            lignes.extend(["", "* " + o["titre"], "  " + details(o)])
+            corps = "<b>%s</b><br>%s" % (e(o["titre"]), e(details(o)))
+            if complet:
+                lignes.append("  " + NOMS_DOMAINES[o["famille"]])
+                corps += "<br>%s" % e(NOMS_DOMAINES[o["famille"]])
+                if o["missions"]:
+                    lignes.append("  " + o["missions"])
+                    corps += "<br>%s" % e(o["missions"])
+            lignes.append("  " + o["lien"])
+            corps += "<br><a href=\"%s\">Voir l'annonce</a>" % e(o["lien"])
             if suivi:
-                lignes.append("  Dans le suivi : %s" % suivi)
-            # tout est echappe : un titre ou une description d'API contenant
-            # < ou & casserait sinon le HTML du mail
-            e = lambda v: _html.escape(str(v or ""), quote=True)
-            html.append(
-                "<li><b>%s</b><br>%s, %s<br>publiee le %s, niveau %s<br>%s<br>"
-                "<a href=\"%s\">Voir l'annonce</a>%s</li>" %
-                (e(o["titre"]), e(o["employeur"]), e(o["commune"]),
-                 e(o["publiee"] or "date inconnue"), e(o["niveau"]), e(o["missions"]),
-                 e(o["lien"]),
-                 (" &middot; <a href=\"%s\">Ouvrir dans le suivi</a>" % e(suivi)) if suivi else ""))
+                lignes.append("  Dans le suivi : " + suivi)
+                corps += " &middot; <a href=\"%s\">Ouvrir dans le suivi</a>" % e(suivi)
+            html.append("<li>%s</li>" % corps)
         html.append("</ul>")
 
-    if url_suivi:
-        lignes.append("")
-        lignes.append("Suivi des candidatures : %s" % url_suivi)
-        html.append("<p>Suivi des candidatures : <a href=\"%s\">%s</a></p>" % (url_suivi, url_suivi))
-
-    lignes.append("")
-    lignes.append("COLLECTE")
-    html.append("<h3>Collecte</h3><ul>")
-    for groupe in sorted(stats["par_groupe"]):
-        s = stats["par_groupe"][groupe]
-        lignes.append("%s : %d vues, %d examinees, %d retenues" % (groupe, s["vues"], s["ouvertes"], s["retenues"]))
-        html.append("<li>%s : %d vues, %d examinees, %d retenues</li>" %
-                    (groupe, s["vues"], s["ouvertes"], s["retenues"]))
-    html.append("</ul>")
-    lignes.append("")
-    lignes.append("Total : %d annonces vues, %d fiches ouvertes, %d retenues, %d reportees." %
-                  (stats["vues"], stats["ouvertes"], len(retenues), stats["reportees"]))
-    html.append("<p>Total : %d annonces vues, %d fiches ouvertes, %d retenues, %d reportees.</p>" %
-                (stats["vues"], stats["ouvertes"], len(retenues), stats["reportees"]))
-
-    if retenues:
-        objet = "Veille alternance inge Nantes : %d offre%s" % (
-            len(retenues), "s" if len(retenues) > 1 else "")
-    elif pannes:
-        objet = "Veille alternance inge Nantes : source en panne"
+    titre("Nouvelles offres")
+    if nouvelles:
+        liste(nouvelles, True)
     else:
-        objet = "Veille alternance inge Nantes : rien de neuf"
-    return objet, "\n".join(lignes).strip(), "".join(html)
+        phrase("Rien de neuf aujourd'hui chez tes %d employeurs." % len(EMPLOYEURS))
+    if autres:
+        titre("À regarder, chez d'autres employeurs")
+        liste(autres[:AUTRES_MAX_MAIL], True)
+        reste = len(autres) - AUTRES_MAX_MAIL
+        if reste > 0:
+            phrase("Et %s dans la page de suivi." % pluriel(reste, "autre"))
+    if rappels:
+        titre("Déjà signalées depuis moins de %d jours" % RAPPEL_JOURS)
+        liste(rappels, False)
+
+    titre("Sources")
+    for nom, n in stats["sources"].items():
+        if nom not in pannes:
+            phrase("%s : %s" % (nom, pluriel(n, "annonce lue")))
+    for nom in sorted(pannes):
+        phrase("En panne : %s (%s)" % (nom, pannes[nom]))
+    if stats["reportees"]:
+        phrase("%s au prochain passage, faute de temps." % pluriel(stats["reportees"], "annonce reportée"))
+    if url_suivi:
+        lignes.extend(["", "Suivi des candidatures : " + url_suivi])
+        html.append("<p><a href=\"%s\">Suivi des candidatures</a></p>" % e(url_suivi))
+
+    bilan = []
+    if nouvelles:
+        bilan.append(pluriel(len(nouvelles), "nouvelle offre"))
+    if autres:
+        bilan.append("%d à regarder" % len(autres))
+    objet = "Veille alternance du %s : %s" % (jour_fr(jour), ", ".join(bilan) or "rien de neuf")
+    return objet, "\n".join(lignes), "".join(html)
 
 def envoyer(cfg, objet, texte, html, test):
+    """Vrai si le mail est parti. Trois essais, jamais apres un envoi accepte :
+    un seul mail par passage. Le journal est public : aucune adresse dedans."""
     if test:
         log("--- MAIL (mode test, rien n'est envoye) ---")
         log("Objet : " + objet)
@@ -1322,15 +1456,23 @@ def envoyer(cfg, objet, texte, html, test):
     msg["To"] = cfg["destinataire"]
     msg.set_content(texte)
     msg.add_alternative("<html><body>%s</body></html>" % html, subtype="html")
-    try:
-        with smtplib.SMTP_SSL(cfg["serveur"], cfg["port"], timeout=60) as s:
-            s.login(cfg["expediteur"], cfg["mot_de_passe"])
-            s.send_message(msg)
-        log("Mail envoye a %s" % cfg["destinataire"])
-        return True
-    except Exception as e:
-        log("Envoi impossible : %s" % e)
-        return False
+    for essai in range(MAIL_ESSAIS):
+        if essai:
+            time.sleep(MAIL_PAUSE)
+        parti = False
+        try:
+            with smtplib.SMTP_SSL(cfg["serveur"], cfg["port"], timeout=60) as s:
+                s.login(cfg["expediteur"], cfg["mot_de_passe"])
+                s.send_message(msg)
+                parti = True
+        except Exception as e:
+            # le type seulement : le message d'erreur peut citer l'adresse
+            log("%s (%s)" % ("Fermeture SMTP en erreur apres l'envoi" if parti
+                             else "Envoi impossible", type(e).__name__))
+        if parti:
+            log("Mail envoye.")
+            return True
+    return False
 
 # --------------------------------------------------------------------------
 # Passage
@@ -1345,20 +1487,19 @@ def extraire_refs(html, motif):
             ordre.append(ref)
     return ordre
 
-def passage(test=False, force_mail=False):
+def passage(test=False, attendre=False):
+    """Un passage complet. attendre : le mail part a HEURE_ENVOI, pas avant."""
     chrono = Chrono(BUDGET_SECONDES)
     etat = charger_etat()
     cfg = charger_config()
     deja = etat["vues"]
-    aujourdhui = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    aujourdhui = datetime.now(PARIS).strftime("%Y-%m-%d")
 
-    stats = {"vues": 0, "ouvertes": 0, "reportees": 0, "pages": 0, "par_groupe": {}}
-    for g in GROUPES_BILAN:
-        stats["par_groupe"][g] = {"vues": 0, "ouvertes": 0, "retenues": 0}
+    stats = {"ouvertes": 0, "reportees": 0, "pages": 0, "sources": {}}
 
     a_examiner = []   # (groupe, source, ref, url, fiche deja construite ou None)
     connus = set()
-    vues_groupe = {g: set() for g in GROUPES_BILAN}
+    vues_groupe = {}                 # groupe -> annonces vues, pour le journal
 
     # Les API d'abord : leurs offres ne coutent aucune requete, elles passent
     # donc toujours, meme quand le plafond de fiches est atteint ensuite.
@@ -1366,14 +1507,14 @@ def passage(test=False, force_mail=False):
     pannes = {}
     for groupe, site, offres in sources_api(deja):
         if offres is None:
-            pannes[groupe] = "pas de reponse ou acces refuse, le detail est dans veille.log"
+            pannes[groupe] = "pas de réponse lisible"
             continue
         if not offres and site != "MAIL":
             # une boite d'alertes vide est un jour sans alerte, pas une panne
-            pannes[groupe] = "aucune annonce recue"
+            pannes[groupe] = "aucune annonce reçue"
         stats["pages"] += 1
         refs = [ref for ref, _ in offres]
-        vues_groupe[groupe].update(refs)
+        stats["sources"][groupe] = len(refs)
         log("  %-12s %-26s %3d annonces" % ("API", groupe, len(refs)))
         for ref, fiche in offres:
             cle = site + "|" + ref
@@ -1384,22 +1525,31 @@ def passage(test=False, force_mail=False):
 
     log("Lecture des pages de liste")
     annonces_site = {}               # site -> annonces vues sur toutes ses pages
+    refus = {}                       # site -> pages refusees de suite
     for src in SOURCES:
         if chrono.depasse():
             log("Budget atteint pendant la collecte.")
             break
-        annonces_site.setdefault(src["site"], 0)
+        annonces_site.setdefault(src["site"], set())
+        if refus.get(src["site"], 0) >= REFUS_MAX:
+            continue                 # le site refuse la lecture : on n'insiste pas
         html = telecharger(src["url"])
         if html is None:
+            refus[src["site"]] = refus.get(src["site"], 0) + 1
+            if refus[src["site"]] == REFUS_MAX:
+                log("  %s : %d pages refusees de suite, les suivantes sont sautees"
+                    % (NOMS_SITES[src["site"]], REFUS_MAX))
             continue
+        refus[src["site"]] = 0
         if src["slug"] and page_generique(html, src["slug"]):
             log("  %-12s %-26s page inconnue de Jobijoba, ignoree" % (src["groupe"], src["slug"]))
             continue
         stats["pages"] += 1
         refs = extraire_refs(html, src["motif"])
-        annonces_site[src["site"]] += len(refs)
-        nouvelles_ici = [r for r in refs if r not in vues_groupe[src["groupe"]]]
-        vues_groupe[src["groupe"]].update(refs)
+        annonces_site[src["site"]].update(refs)
+        vues_ici = vues_groupe.setdefault(src["groupe"], set())
+        nouvelles_ici = [r for r in refs if r not in vues_ici]
+        vues_ici.update(refs)
         log("  %-12s %-26s %3d annonces dont %d nouvelles pour le groupe  (%s)"
             % (src["groupe"], src["slug"] or src["site"], len(refs), len(nouvelles_ici),
                src["url"].split("/")[-1]))
@@ -1419,16 +1569,12 @@ def passage(test=False, force_mail=False):
     # un site dont aucune page ne donne la moindre annonce a change ses
     # adresses ou bloque la lecture : le blocage HelloWork d'octobre 2026
     # etait passe inapercu faute de ce controle
-    for site, n in annonces_site.items():
-        if n == 0:
-            pannes[site.capitalize()] = "aucune annonce sur ses %d pages de liste" % \
-                sum(1 for s_ in SOURCES if s_["site"] == site)
+    for site, refs in annonces_site.items():
+        stats["sources"][NOMS_SITES[site]] = len(refs)
+        if not refs:
+            pannes[NOMS_SITES[site]] = "aucune annonce lue"
     for nom, raison in pannes.items():
         log("SOURCE EN PANNE : %s, %s" % (nom, raison))
-
-    for g, refs in vues_groupe.items():
-        stats["par_groupe"][g]["vues"] = len(refs)
-    stats["vues"] = len(set().union(*vues_groupe.values())) if vues_groupe else 0
 
     log("%d annonces jamais vues" % len(a_examiner))
 
@@ -1447,7 +1593,6 @@ def passage(test=False, force_mail=False):
                 continue
             fiche = analyser_fiche(html, url)
         stats["ouvertes"] += 1
-        stats["par_groupe"][groupe]["ouvertes"] += 1
         g, famille_ou_motif = verifier(fiche)
         if not g:
             deja[cle] = {"le": aujourdhui, "motif": famille_ou_motif}
@@ -1456,8 +1601,8 @@ def passage(test=False, force_mail=False):
             continue
         # la meme offre publiee sur les deux sites : on ne la signale qu'une
         # fois, ni dans ce passage, ni dans les soixante jours qui suivent
-        sig = signature(fiche, g)
-        if sig in signatures or sig in etat.setdefault("signatures", {}):
+        sig = signature(fiche, sans_accents(fiche["employeur_declare"]) if g == AUTRE_EMPLOYEUR else g)
+        if sig in signatures or sig in etat["signatures"]:
             deja[cle] = {"le": aujourdhui, "motif": "doublon d'une offre deja signalee"}
             continue
         signatures.add(sig)
@@ -1465,7 +1610,8 @@ def passage(test=False, force_mail=False):
         offre = {
             "id": (source.lower() + "-" + ref.split("/")[-1]).lower(),
             "titre": fiche["titre"],
-            "employeur": fiche["employeur_declare"] or g,
+            "employeur": fiche["employeur_declare"] or
+                         ("Employeur non précisé" if g == AUTRE_EMPLOYEUR else g),
             "groupe": g,
             "commune": re.sub(r"\s+", " ", fiche["commune"]).strip(),
             "famille": famille_ou_motif,
@@ -1478,68 +1624,35 @@ def passage(test=False, force_mail=False):
         }
         retenues.append(offre)
         deja[cle] = {"le": aujourdhui, "motif": "retenue"}
-        stats["par_groupe"][g]["retenues"] += 1
         tag, suite = trace_source(source, fiche)
         log("  RETENUE %s : %s (%s, %s)%s" % (tag, offre["titre"], offre["employeur"], offre["commune"], suite))
 
-    # Mail
-    envoyer_mail, motif_silence = bool(retenues), ""
-    if not retenues:
-        dernier = etat.get("dernier_mail", "")
-        vieux = True
-        if dernier:
-            try:
-                jours = (datetime.now(timezone.utc) -
-                         datetime.strptime(dernier, "%Y-%m-%d").replace(tzinfo=timezone.utc)).days
-                vieux = jours >= 7
-                motif_silence = ("rien de neuf, et un mail est deja parti il y a %d jour(s) "
-                                 "(regle des sept jours)" % jours)
-            except Exception:
-                vieux = True
-        envoyer_mail = vieux
-    if force_mail and not envoyer_mail:
-        envoyer_mail, motif_silence = True, ""
-        log("Lancement a la main : le mail part meme s'il n'y a rien de neuf.")
-    # une panne nouvelle, ou pas signalee depuis sept jours, fait partir le mail
-    signalees = etat.setdefault("pannes", {})
-    a_signaler = [n for n in pannes if _age_jours(signalees.get(n, "")) is None
-                  or _age_jours(signalees.get(n, "")) >= 7]
-    if a_signaler and not envoyer_mail:
-        envoyer_mail, motif_silence = True, ""
-        log("Mail envoye pour signaler : %s." % ", ".join(a_signaler))
-
+    # Mail : un par passage, meme sans nouveaute
+    donnees = charger_offres()
     if stats["pages"] == 0:
-        # aucune page de liste lue : ce n'est pas "rien de neuf", c'est une panne
-        objet = "Veille alternance Nantes : sources injoignables"
-        texte = ("Aucune des %d pages de liste n'a pu etre lue lors du passage du %s.\n"
-                 "Rien n'a donc ete examine. Le journal veille.log du depot donne le detail.\n"
-                 % (len(SOURCES), aujourdhui))
-        html_mail = "<p>%s</p>" % texte.replace("\n", "<br>")
-        envoyer(cfg, objet, texte, html_mail, test)
-        etat["dernier_mail"] = aujourdhui
-        if not test:
-            ecrire_etat(etat)
+        # aucune source lue : ce n'est pas "rien de neuf", c'est une panne
+        objet = "Veille alternance du %s : sources injoignables" % jour_fr(aujourdhui)
+        texte = ("Aucune source n'a pu être lue ce matin, donc rien n'a été examiné. "
+                 "Le détail est dans le journal du dépôt.")
+        html_mail = "<p>%s</p>" % texte
         log("Toutes les sources sont injoignables.")
-        return []
-
-    objet, texte, html_mail = rediger(retenues, stats, cfg["suivi"], pannes)
-    if envoyer_mail:
-        if envoyer(cfg, objet, texte, html_mail, test):
-            etat["dernier_mail"] = aujourdhui
-            for nom in pannes:
-                signalees[nom] = aujourdhui
     else:
-        log("MAIL NON ENVOYE : %s." % (motif_silence or "rien a signaler"))
-        log("Pour recevoir quand meme un mail, relance le workflow a la main : "
-            "un lancement manuel force l'envoi.")
-    # une source reparee sort de la liste : sa prochaine panne sera signalee
-    for nom in list(signalees):
-        if nom not in pannes:
-            del signalees[nom]
+        objet, texte, html_mail = rediger(retenues, offres_a_rappeler(donnees), stats,
+                                          cfg["suivi"], pannes, aujourdhui)
+    if attendre and not test:
+        pause = secondes_avant_envoi()
+        if pause:
+            log("Mail pret, envoi a %dh." % HEURE_ENVOI)
+            time.sleep(pause)
+    if not envoyer(cfg, objet, texte, html_mail, test):
+        # rien n'est enregistre : le passage suivant reprend les memes offres,
+        # et l'echec se voit dans l'onglet Actions
+        log("MAIL NON ENVOYE : le prochain passage reprendra tout.")
+        sys.exit(1)
 
     if not test:
         ecrire_etat(etat)
-        ecrire_offres(charger_offres(), retenues)
+        ecrire_offres(donnees, retenues)
         try:
             with open(FICHIER_LOG, "a", encoding="utf-8") as f:
                 f.write("\n".join(_journal) + "\n\n")
@@ -1551,40 +1664,39 @@ def passage(test=False, force_mail=False):
     return retenues
 
 def heure_de_passer(etat, maintenant=None):
-    """GitHub ne connait que l'heure UTC, alors que 8h a Paris tombe a 06:00
-    UTC l'ete et a 07:00 UTC l'hiver. Le workflow se declenche donc aux deux
-    heures, et c'est ici que l'on choisit : on passe si l'heure de Paris a
-    atteint HEURE_PASSAGE et qu'aucun passage n'a encore eu lieu aujourd'hui.
-    L'ete, 06:00 UTC donne 8h, il passe, et 07:00 UTC voit qu'il est deja passe.
-    L'hiver, 06:00 UTC donne 7h, trop tot, et 07:00 UTC donne 8h, il passe.
-    Un retard de GitHub ne fait pas sauter de jour.
-    Sauf un retard de pres d'une journee : les 1er et 2 decembre 2026, les deux
-    declenchements sont partis a 3h et 5h de Paris le lendemain, trop tot, et
-    aucun passage n'a eu lieu. Si le dernier passage date d'avant-hier ou plus,
-    on rattrape tout de suite, quelle que soit l'heure."""
+    """Un lancement planifie ne fait le passage qu'une fois par jour, a partir
+    de DEBUT_COLLECTE, heure de Paris. Le lancement normal est celui de la tache
+    Claude de 7h37 ; les crons GitHub, souvent en retard de plusieurs heures,
+    sont des secours. Un cron de la veille qui arrive en pleine nuit ne doit pas
+    prendre la place du recap de 8h : il ne passe que si deux jours entiers ont
+    ete manques, signe que la tache Claude ne tourne plus."""
     maintenant = (maintenant or datetime.now(timezone.utc)).astimezone(PARIS)
+    if etat.get("dernier_passage") == maintenant.strftime("%Y-%m-%d"):
+        return False, "passage deja fait aujourd'hui"
     try:
         dernier = datetime.strptime(etat.get("dernier_passage", ""), "%Y-%m-%d").date()
-        if (maintenant.date() - dernier).days >= 2:
+        if (maintenant.date() - dernier).days >= 3:
             return True, ""
     except ValueError:
         pass
-    if maintenant.hour < HEURE_PASSAGE:
-        return False, "il n'est que %dh a Paris" % maintenant.hour
-    if etat.get("dernier_passage") == maintenant.strftime("%Y-%m-%d"):
-        return False, "passage deja fait aujourd'hui"
+    if (maintenant.hour, maintenant.minute) < DEBUT_COLLECTE:
+        return False, "il n'est que %dh%02d a Paris" % (maintenant.hour, maintenant.minute)
     return True, ""
 
+def secondes_avant_envoi(maintenant=None):
+    """Temps a attendre pour que le recap parte a HEURE_ENVOI. Zero passe cette
+    heure, et zero pour un rattrapage de nuit, qui part tout de suite."""
+    maintenant = (maintenant or datetime.now(timezone.utc)).astimezone(PARIS)
+    if (maintenant.hour, maintenant.minute) < DEBUT_COLLECTE:
+        return 0
+    envoi = maintenant.replace(hour=HEURE_ENVOI, minute=0, second=0, microsecond=0)
+    return max(0, (envoi - maintenant).total_seconds())
 
-def mode_lancement(env, argv):
-    """(planifie, mail force). Planifie : un cron GitHub, ou la tache Windows
-    de 8h qui lance le workflow a la demande avec planifie=true, parce que
-    GitHub execute ses crons avec des heures de retard. Un lancement a la main
-    force le mail ; un lancement planifie, jamais."""
-    evenement = env.get("GITHUB_EVENT_NAME", "")
-    planifie = evenement == "schedule" or env.get("VEILLE_PLANIFIE", "").strip().lower() == "true"
-    force = "--force-mail" in argv or (evenement == "workflow_dispatch" and not planifie)
-    return planifie, force
+def lancement_planifie(env):
+    """Vrai pour un cron GitHub et pour la tache Claude, qui lance le workflow a
+    la demande avec planifie=true. Un lancement a la main passe toujours."""
+    return (env.get("GITHUB_EVENT_NAME", "") == "schedule"
+            or env.get("VEILLE_PLANIFIE", "").strip().lower() == "true")
 
 def main():
     if "--reset" in sys.argv:
@@ -1593,13 +1705,13 @@ def main():
                 os.remove(f)
         log("Etat efface.")
         return
-    planifie, force = mode_lancement(os.environ, sys.argv)
+    planifie = lancement_planifie(os.environ)
     if planifie:
         ok, motif = heure_de_passer(charger_etat())
         if not ok:
             log("Pas de passage maintenant : %s." % motif)
             return
-    passage(test="--test" in sys.argv, force_mail=force)
+    passage(test="--test" in sys.argv, attendre=planifie)
 
 if __name__ == "__main__":
     main()
