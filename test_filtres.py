@@ -962,3 +962,41 @@ print("%-4s envoi incertain : tout est enregistre, passage en rouge" % (
 etat, offres, objets, code = passage_simule(False)
 print("%-4s envoi en echec : rien d'enregistre, code 1" % (
       "OK" if code == 1 and "dernier_passage" not in etat and not offres else "RATE"))
+
+# --- sites carrieres ---------------------------------------------------------
+print("\nSites carrieres :")
+import carrieres
+def panne_de(lecteur, page):
+    try:
+        lecteur(lambda u: page)
+    except carrieres.Panne as e:
+        return str(e)
+LIGNE_SPIE = ('<li class="ts-offer-list-item offerlist-item "><a class="ts-offer-list-item__title-link " '
+              'href="/offre-de-emploi/emploi-x_%d.aspx">%s</a><ul class="ts-offer-list-item__description"><li>R&#233;f. : 1</li>'
+              '<li>%s</li><li>Contrat d&#39;alternance</li><li>Pays de la Loire</li><li>SAINT HERBLAIN</li></ul></li>')
+TETE_SPIE = ("<div>Nombre de résultats</div><b>%d offre(s)</b><p>Contrat d&#39;alternance</p><p>Pays de la Loire</p>")
+auj_fr = datetime.now().strftime("%d/%m/%Y")
+PAGE_SPIE = "Critères sélectionnés" + TETE_SPIE % 2 + LIGNE_SPIE % (7, "Alternance Ingénieur d&#39;affaires CVC H/F", auj_fr) \
+            + LIGNE_SPIE % (8, "ALTERNANCE - Ingénieur Travaux H/F", "11/09/2019")
+ouvertes = []
+vrai = veille.telecharger
+def faux_spie(u):
+    if "liste-offres" in u:
+        return PAGE_SPIE
+    ouvertes.append(u)
+    return "<h1>Poste</h1><p>Votre mission : chantiers. Diplome d'ingenieur.</p><p>Des offres pourraient vous intéresser : BTS</p>"
+veille.telecharger = faux_spie
+try:
+    lues = veille.offres_carrieres(*carrieres.SITES[0], {})
+    deja_vues = veille.offres_carrieres(*carrieres.SITES[0], {"SPIE-SITE|7": {}})
+finally:
+    veille.telecharger = vrai
+r = [veille.verifier(f) for _, f in lues]
+print("%-4s SPIE : offre du jour retenue, annonce de 2019 ecartee -> %s" % (
+      "OK" if r[0] == ("SPIE", "projet") and r[1][0] is None and "BTS" not in lues[0][1]["description"] else "RATE", r))
+print("%-4s SPIE : une seule fiche ouverte, aucune si deja vue" % ("OK" if len(ouvertes) == 1 and len(deja_vues) == 2 else "RATE"))
+for nom, page, attendu in [("offre illisible", PAGE_SPIE.replace("title-link", "titre"), "0 offres lues sur 2"),
+                           ("filtre ignore", PAGE_SPIE.replace("Pays de la Loire", "France"), "filtre du site modifié"),
+                           ("aucune reponse", None, "page illisible")]:
+    r = panne_de(carrieres.spie, page)
+    print("%-4s SPIE, %-16s -> %s" % ("OK" if r == attendu else "RATE", nom, r))

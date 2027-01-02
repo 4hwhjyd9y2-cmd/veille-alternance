@@ -45,6 +45,8 @@ from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 import requests
 
+import carrieres
+
 # --------------------------------------------------------------------------
 # Reglages
 # --------------------------------------------------------------------------
@@ -600,9 +602,32 @@ def secret(nom):
         valeur = valeur[7:].strip()
     return valeur
 
+def offres_carrieres(nom, code, employeur, lecteur, reperes, deja):
+    """Alternances du site carrieres d'un employeur suivi. La fiche n'est ouverte
+    que pour une annonce recente et jamais vue : la liste suffit aux autres."""
+    try:
+        annonces = lecteur(telecharger)
+    except carrieres.Panne as e:
+        _raisons[nom] = str(e)
+        return None
+    offres = []
+    for a in annonces:
+        description = ""
+        age = _age_jours(a["date"])
+        if code + "|" + a["ref"] not in deja and (age is None or age <= AGE_MAX_JOURS):
+            page = telecharger(a["url"])
+            if page is None:
+                continue             # non memorisee : relue au prochain passage
+            page = re.sub(r"<(script|style)\b.*?</\1>", " ", page, flags=re.S | re.I)
+            description = carrieres.entre(texte_brut(page), *reperes)
+        offres.append((a["ref"], fiche_api(a["url"], a["titre"], [a.get("employeur") or employeur],
+                                           a["commune"], a["date"], a["contrat"], description)))
+    return offres
+
 def sources_api(deja=None):
-    """Renvoie [(groupe du bilan, site, offres)] pour chaque API configuree et
-    pour la boite des alertes ; offres vaut None si la source n'a pas repondu."""
+    """Renvoie [(groupe du bilan, site, offres)] pour chaque API configuree, pour
+    la boite des alertes et pour les sites carrieres ; offres vaut None si la
+    source n'a pas repondu."""
     deja = deja if deja is not None else {}
     appels = []
     if secret("LBA_CLE"):
@@ -613,6 +638,8 @@ def sources_api(deja=None):
     if secret("ALERTES_ADRESSE") and secret("ALERTES_MOT_DE_PASSE"):
         appels.append(("Alertes mail", "MAIL", offres_alertes,
                        (secret("ALERTES_ADRESSE"), secret("ALERTES_MOT_DE_PASSE"), deja)))
+    for site in carrieres.SITES:
+        appels.append((site[0], site[1], offres_carrieres, site + (deja,)))
     sortie = []
     for groupe, site, fonction, args in appels:
         try:
@@ -1686,8 +1713,9 @@ def passage(test=False, attendre=False):
         if offres is None:
             pannes[groupe] = _raisons.get(groupe, "pas de réponse lisible")
             continue
-        if not offres and site != "MAIL":
-            # une boite d'alertes vide est un jour sans alerte, pas une panne
+        if not offres and site in ("LBA", "FT"):
+            # une boite d'alertes vide est un jour sans alerte, pas une panne, et
+            # les sites carrieres verifient eux-memes le compteur affiche
             pannes[groupe] = "aucune annonce reçue"
         stats["pages"] += 1
         refs = [ref for ref, _ in offres]
