@@ -144,8 +144,9 @@ Comme tu as supprime `etat.json`, ce passage repart de zero et sera le plus
 long. Regarde ta boite mail, puis ta page de suivi : les nouvelles offres y
 apparaissent toutes seules au chargement suivant.
 
-Ensuite, plus rien a faire. Le scan part seul tous les jours a 8h, heure de
-Paris, y compris apres les changements d'heure.
+Ensuite, plus rien a faire. Une tache planifiee Claude lance le scan tous les
+jours a 7h37, et le recap part a 8h, heure de Paris, y compris apres les
+changements d'heure.
 
 ---
 
@@ -226,7 +227,7 @@ utilise la nouvelle version.
 | Accepter les stages | ajoute `stage` dans `MOTS_ALTERNANCE` |
 | Voir aussi les fonctions support | vide la liste `DOMAINE_KO` |
 | Remonter des annonces plus anciennes | augmente `AGE_MAX_JOURS` |
-| Changer l'heure | `HEURE_PASSAGE` dans `veille.py`, et les deux lignes `cron` de `veille.yml` |
+| Changer l'heure | `HEURE_ENVOI` et `DEBUT_COLLECTE` dans `veille.py`, et l'heure de la tache planifiee Claude |
 
 ---
 
@@ -241,8 +242,9 @@ lettres du mot de passe d'application.
 **Actions**, **General**, section **Workflow permissions**, que
 **Read and write permissions** est coche.
 
-**Vert mais pas de mail.** Normal s'il n'y a rien de nouveau : dans ce cas le
-script n'ecrit que tous les sept jours. Regarde aussi les spams.
+**Vert mais pas de mail.** Chaque passage envoie un mail, meme sans nouveaute,
+et finit en rouge si l'envoi echoue. Regarde les spams, et dans le journal la
+ligne « Pas de passage maintenant » : un seul recap part par jour.
 
 **Mail « sources injoignables ».** Aucune page n'a repondu. Souvent passager.
 Si ca dure, envoie-moi le journal, je corrige les motifs d'extraction.
@@ -252,8 +254,8 @@ bien par l'adresse `https://...github.io/...` et pas depuis un fichier
 telecharge : Chrome refuse d'enregistrer les donnees d'une page ouverte en
 local. Verifie aussi que tu n'es pas en navigation privee.
 
-**Deux mails par passage.** La tache planifiee Claude tourne encore en
-parallele. Dis-le-moi et je la desactive.
+**Deux mails le meme jour.** Le second vient d'un lancement a la main, qui
+envoie toujours son mail.
 
 ---
 

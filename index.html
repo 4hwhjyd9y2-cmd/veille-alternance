@@ -223,6 +223,7 @@ footer{color:var(--muted);font-size:.85rem}
   function carte(o){
     var chips=el("div",{cls:"chips"});
     if(FAMILLES[o.famille])chips.appendChild(el("span",{cls:"chip fam",text:FAMILLES[o.famille]}));
+    if(o.groupe==="Autre employeur")chips.appendChild(el("span",{cls:"chip",text:"À regarder"}));
     if(o.niveau)chips.appendChild(el("span",{cls:"chip",text:o.niveau}));
     if(due(o))chips.appendChild(el("span",{cls:"chip due",text:"Relance conseillée"}));
     if(o.statut==="a_etudier"&&daysSince(o.ajoutee)!==null&&daysSince(o.ajoutee)<=2)

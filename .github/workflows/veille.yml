@@ -1,41 +1,48 @@
 name: Veille alternance
 
 on:
-  schedule:
-    # Tous les jours a 8h, heure de Paris, ete comme hiver.
-    # GitHub ne raisonne qu'en UTC : 8h a Paris = 06:00 UTC l'ete, 07:00 UTC
-    # l'hiver. On declenche donc aux deux heures, et veille.py ne fait le
-    # passage qu'une fois, a la premiere heure ou il est au moins 8h a Paris.
-    # Aucun changement a faire aux changements d'heure.
-    - cron: "0 6 * * *"
-    - cron: "0 7 * * *"
-  # bouton "Run workflow" pour un scan a la demande. La tache Windows de 8h
-  # passe planifie=true : le passage suit alors les regles des declenchements
-  # planifies (un seul par jour, pas de mail force). GitHub lance un
-  # declenchement a la demande en quelques secondes, ses crons avec des heures
-  # de retard : les crons ci-dessus restent en secours si le PC est eteint.
+  # Le lancement normal est celui d'une tache planifiee Claude, chaque jour a
+  # 7h37, heure de Paris, a la demande et avec planifie=true : GitHub le demarre
+  # en quelques secondes, le script collecte, puis envoie le recap a 8h.
+  # Un lancement a la main (bouton "Run workflow") envoie son mail tout de suite.
   workflow_dispatch:
     inputs:
       planifie:
-        description: "Lancement planifie (tache de 8h) : pas de mail force"
+        description: "Lancement quotidien : un seul par jour, mail a 8h"
         type: boolean
         default: false
+      essai:
+        description: "Essai : le mail est affiche dans le journal, rien n'est envoye ni enregistre"
+        type: boolean
+        default: false
+  # Secours, si la tache Claude n'a pas lance le passage : 8h17 a Paris l'ete,
+  # puis 8h17 l'hiver. GitHub les execute souvent avec des heures de retard,
+  # et veille.py ne fait qu'un passage par jour.
+  schedule:
+    - cron: "17 6 * * *"
+    - cron: "17 7 * * *"
 
 permissions:
   contents: write           # necessaire pour reecrire etat.json et offres.json
 
 concurrency:
-  group: veille
+  # un essai n'ecrit rien : il ne doit ni attendre le vrai passage, ni l'annuler
+  group: ${{ inputs.essai && format('essai-{0}', github.run_id) || 'veille' }}
   cancel-in-progress: false
 
 jobs:
   scanner:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60      # collecte de 7h37, puis attente de 8h
 
     steps:
       - name: Recuperer le depot
         uses: actions/checkout@v4
+        with:
+          # la derniere version de la branche, pas celle du declenchement : un
+          # passage reste en file doit voir l'etat ecrit par le precedent, sinon
+          # il enverrait un second mail
+          ref: ${{ github.ref_name }}
 
       - name: Installer Python
         uses: actions/setup-python@v5
@@ -59,9 +66,12 @@ jobs:
           ALERTES_ADRESSE: ${{ secrets.ALERTES_ADRESSE }}
           ALERTES_MOT_DE_PASSE: ${{ secrets.ALERTES_MOT_DE_PASSE }}
           VEILLE_PLANIFIE: ${{ inputs.planifie }}
-        run: python veille.py
+        run: python veille.py ${{ inputs.essai && '--test' || '' }}
 
       - name: Enregistrer les offres et les annonces deja vues
+        # meme apres un envoi incertain, qui finit en rouge : sans cet etat, la
+        # relance enverrait un doublon. Apres un envoi rate, il n'y a rien a pousser.
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "veille-bot"
           git config user.email "veille-bot@users.noreply.github.com"
@@ -70,6 +80,15 @@ jobs:
             echo "Rien de nouveau a enregistrer."
           else
             git commit -m "Passage du $(date -u '+%d/%m/%Y %H:%M UTC')"
-            git pull --rebase --autostash || true
-            git push
+            # le mail est deja parti : sans cet etat, la relance de 8h37 en
+            # enverrait un second. En cas de conflit, le passage l'emporte.
+            for essai in 1 2 3 4 5; do
+              if git pull --rebase --autostash -X theirs && git push; then
+                exit 0
+              fi
+              git rebase --abort 2>/dev/null || true
+              sleep $((essai * 10))
+            done
+            echo "Etat non enregistre apres cinq essais."
+            exit 1
           fi
