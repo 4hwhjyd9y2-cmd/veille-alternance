@@ -324,7 +324,8 @@ suivant reprend les memes offres. Une coupure pendant l'envoi n'est
 pas retentee, pour ne jamais creer de doublon : tout est enregistre, mais le
 passage finit en rouge, car le mail a pu ne pas arriver.
 
-Un passage vert veut donc dire que le recap du jour est parti.
+Un passage vert veut donc dire que le recap du jour est parti, ou que le passage
+a ete saute : son journal dit alors « Pas de passage maintenant ».
 
 Une annonce publiee par erreur et republiee par les sites s'ecarte dans
 `ANNONCES_ECARTEES`, avec une date de fin.

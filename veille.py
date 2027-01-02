@@ -640,7 +640,8 @@ CONTEXTE_LIEN = 400               # caracteres de texte gardes apres chaque lien
 
 # un texte de lien qui n'est pas un intitule d'offre
 LIENS_TEXTE_KO = ["desabonn", "unsubscribe", "desinscri", "preference", "parametre",
-                  "settings", "gerer", "manage your", "manage my", "manage alert", "modifier", "confidentialite", "privacy",
+                  "settings", "gerer", "manage your", "manage my", "manage alert",
+                  "manage job", "manage notif", "manage pref", "manage subs", "job alert", "modifier", "confidentialite", "privacy",
                   "politique", "cookie", "mentions legales", "aide", "help", "contact",
                   "voir l'offre", "voir l offre", "voir toutes", "toutes les offres", "voir plus",
                   "see all", "view all", "postuler", "apply", "en savoir plus", "decouvrir",
@@ -660,6 +661,7 @@ MOIS_IMAP = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
 # jamais dans offres.json ni dans le journal, qui sont publics.
 PARAMS_SUIVI = {"mkt_tok", "trk", "trkid", "trkemail", "fbclid", "gclid", "msclkid",
                 "email", "e", "mail", "token", "tok", "uid", "userid", "user", "recipient",
+                "candidateid", "subscriberid", "contactid",
                 "mid", "cid", "eid", "sid", "upn", "ref_id", "sg_uid", "_hsenc", "_hsmi"}
 # lien de suivi : l'adresse de l'offre est cachee derriere une redirection
 HOTES_SUIVI = ("click.", "links.", "link.", "trk.", "track.", "tracking.", "url.", "email.",
@@ -671,7 +673,9 @@ def nettoyer_params(url):
         p = urlparse(url)
         garde = [(k, v) for k, v in parse_qsl(p.query, keep_blank_values=True)
                  if not k.lower().startswith(("utm_", "sg_", "mc_", "pk_", "trk", "track"))
-                 and not k.lower().endswith(("token", "sig")) and k.lower() not in PARAMS_SUIVI]
+                 and not k.lower().startswith(("sfmc", "user")) and "mail" not in k.lower()
+                 and not k.lower().endswith(("token", "sig")) and k.lower() not in PARAMS_SUIVI
+                 and "@" not in v]
         if (p.hostname or "").lower().endswith("linkedin.com"):
             garde = []               # l'offre est dans le chemin, le reste suit le lecteur
         return urlunparse(p._replace(query=urlencode(garde), fragment=""))
@@ -749,16 +753,20 @@ def _lien_offre(url, titre):
 # un bouton ne dit pas l'intitule : il est ecrit au-dessus (alertes Suez)
 BOUTONS = ["afficher le poste", "afficher l'offre", "voir le poste", "voir l'annonce", "view job"]
 
+# une ligne qui s'adresse au lecteur, parfois par son nom, ne doit pas etre publiee
+SALUTATIONS = ["bonjour", "salut", "hello", "dear", "cher", "chere", "madame", "monsieur", "vous", "vos",
+               "votre", "nos", "notre", "mes", "alerte", "alertes", "alert", "alerts", "offres", "jobs",
+               "eleve", "etudiant", "etudiante", "student"]
+
 def intitule_avant(avant):
-    """L'intitule d'offre le plus proche au-dessus d'un bouton, ou "". Il doit
-    parler d'alternance ou d'ingenieur : une salutation ne doit pas etre publiee."""
-    avant = re.split(r"</a>", avant, flags=re.I)[-1]
+    """L'intitule d'offre le plus proche au-dessus d'un bouton, ou ""."""
+    avant = re.sub(r"^[^<>]*>", " ", re.split(r"</a>", avant, flags=re.I)[-1])
     avant = re.sub(r"<br\b[^>]*>|</(?:p|td|th|tr|div|li|h\d|span|table)>", "\n", avant, flags=re.I)
     lignes = [re.sub(r"\s+", " ", l).strip()
               for l in _html.unescape(re.sub(r"<[^>]*>", " ", avant)).split("\n")]
     for ligne in [l for l in reversed(lignes) if l][:8]:
-        if (contient_mot(ligne, MOTS_ALTERNANCE + ["ingenieur"]) and _lien_offre("https://x", ligne)
-                and not sans_accents(ligne).startswith(("bonjour", "cher", "hello"))):
+        if (contient_mot(ligne, MOTS_ALTERNANCE + ["ingenieur", "h/f", "f/h"]) and _lien_offre("https://x", ligne)
+                and not any(re.search(r"\b%s\b" % m, sans_accents(ligne)) for m in SALUTATIONS)):
             return ligne
     return ""
 
@@ -778,7 +786,8 @@ def liens_du_mail(msg):
             if url in vus or not _lien_offre(url, titre):
                 continue
             vus.add(url)
-            suite = corps[m.end():m.end() + 6000]
+            # sans la balise coupee en fin de tranche, dont le lien porte un jeton
+            suite = re.sub(r"<[^<>]*$", " ", corps[m.end():m.end() + 6000])
             contexte = re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", suite))).strip()
             liens.append((url, titre, contexte[:CONTEXTE_LIEN]))
     else:
@@ -815,8 +824,11 @@ def fiche_alerte(url, titre, contexte, expediteur, date, texte_mail, sujet=""):
                         contient_mot(contexte, COMMUNES_KO)) else "Nantes (zone de l'alerte)"
     fiche = fiche_api(url, titre, [], lieu, date, contrat, expediteur + " " + sujet + " " + contexte)
     domaine = expediteur.rsplit("@", 1)[-1].strip(" <>\"") if "@" in expediteur else "inconnu"
-    fiche["origine"] = "de %s, sujet \"%s\"" % (domaine, sujet[:40])
-    fiche["missions"] = contexte     # l'expediteur et le sujet ne sont pas publies
+    fiche["origine"] = "de %s, sujet \"%s\"" % (domaine, publiable(sujet)[:40])
+    # Le texte autour du lien peut contenir le nom du destinataire (« cet e-mail
+    # est destine a ... ») : il sert aux filtres, seule la commune est publiee.
+    fiche["missions"] = ""
+    fiche["commune_affichee"] = (contient_mot(contexte, COMMUNES_OK) or "Nantes").strip().title()
     return fiche
 
 def offres_alertes(adresse, mot_de_passe, deja):
@@ -877,7 +889,9 @@ def offres_alertes(adresse, mot_de_passe, deja):
                     # titre_brut : la page n'a pas donne d'intitule d'offre, seulement
                     # le titre de la page (« Afficher le poste » chez Suez) ; le mail dit mieux
                     if complete["titre"] and not complete["titre_brut"]:
-                        complete["commune"] = complete["commune"] or fiche["commune"]
+                        if not complete["commune"]:
+                            complete["commune"] = fiche["commune"]
+                            complete["commune_affichee"] = fiche["commune_affichee"]
                         complete["contrat"] = (complete["contrat"] + " " + fiche["contrat"]).strip()
                         complete["date"] = complete["date"] or date
                         complete["origine"] = fiche["origine"]
@@ -907,7 +921,8 @@ def trace_source(source, fiche):
 def sans_accents(texte):
     texte = unicodedata.normalize("NFD", texte or "")
     texte = "".join(c for c in texte if unicodedata.category(c) != "Mn")
-    return texte.lower()
+    # l'apostrophe des traitements de texte : « ecole d'ingenieurs » s'ecrit des deux facons
+    return texte.lower().replace("\u2019", "'")
 
 def contient_mot(texte, mots):
     """Cherche chaque mot dans le texte. Les mots courts sont compares avec
@@ -1034,6 +1049,25 @@ def date_dans_texte(texte):
     Sans cette lecture, une annonce de 2024 passait pour une annonce du jour."""
     t = sans_accents(texte)[:6000]
 
+    # La date annoncee comme celle de publication l'emporte : le mot
+    # « aujourd'hui », ailleurs dans la page, datait du jour une annonce de mai.
+    # Jobijoba ecrit « Publiee le 13 novembre », sans annee : une date encore a
+    # venir est alors celle de l'an dernier.
+    publiee = r"(?:publiee?|mise? en ligne) (?:le )?:? ?"
+    m = re.search(publiee + r"(\d{1,2})[/.](\d{1,2})[/.](20\d{2})", t)
+    if m:
+        return "%s-%02d-%02d" % (m.group(3), int(m.group(2)), int(m.group(1)))
+    m = re.search(publiee + r"(\d{1,2})(?:er)?\s+(" + "|".join(MOIS) + r")\b(?:\s+(20\d{2}))?", t)
+    if m:
+        auj = datetime.now(timezone.utc)
+        try:
+            d = datetime(int(m.group(3) or auj.year), MOIS[m.group(2)], int(m.group(1)), tzinfo=timezone.utc)
+            if not m.group(3) and d > auj + timedelta(days=2):
+                d = d.replace(year=auj.year - 1)
+        except ValueError:
+            return ""
+        return d.strftime("%Y-%m-%d")
+
     m = re.search(r"il y a (\d{1,3}) jour", t)
     if m:
         d = datetime.now(timezone.utc) - timedelta(days=int(m.group(1)))
@@ -1050,19 +1084,6 @@ def date_dans_texte(texte):
     m = re.search(r"(\d{1,2})\s+(" + "|".join(MOIS) + r")\s+(20\d{2})", t)
     if m:
         return "%s-%02d-%02d" % (m.group(3), MOIS[m.group(2)], int(m.group(1)))
-    # Jobijoba affiche « Publiee le 13 novembre », sans annee. Seule une date
-    # annoncee comme celle de publication compte : « debut le 1 septembre »
-    # n'en est pas une. Une date encore a venir est celle de l'an dernier.
-    m = re.search(r"(?:publiee?|mise? en ligne) le (\d{1,2})(?:er)?\s+(" + "|".join(MOIS) + r")\b", t)
-    if m:
-        auj = datetime.now(timezone.utc)
-        try:
-            d = datetime(auj.year, MOIS[m.group(2)], int(m.group(1)), tzinfo=timezone.utc)
-            if d > auj + timedelta(days=2):
-                d = d.replace(year=auj.year - 1)
-        except ValueError:
-            return ""
-        return d.strftime("%Y-%m-%d")
     return ""
 
 
@@ -1185,10 +1206,13 @@ def alternance_prouvee(fiche):
     return bool(contient_mot(t, MOTS_ALTERNANCE))
 
 def texte_de_niveau(texte):
-    """Le texte pret pour NIVEAU_OK et NIVEAU_KO : « Bac +5 » devient « bac+5 »,
-    et le but de « dans le but de » n'est pas un diplome."""
+    """Le texte pret pour NIVEAU_OK et NIVEAU_KO : « Bac +3 a 5 » devient
+    « bac+3 bac+5 », « 5000 m2 » n'est pas un master 2, et le but de « dans le
+    but de » n'est pas un diplome."""
     t = re.sub(r"bac\s*\+\s*(\d)", r"bac+\1", sans_accents(texte))
-    return re.sub(r"\b(?:dans le|a pour|avec pour|le) but\b", " ", t)
+    t = re.sub(r"(bac\+\d(?:\s*/\s*\d)?)\s*(?:/|-|a|ou|et)\s*\+?\s*([45])\b(?!\s*ans)", r"\1 bac+\2", t)
+    t = re.sub(r"\d\s*m2\b", " ", t)
+    return re.sub(r"\bdans le but d[e']|\b(?:a|ont|ayant|avec) pour but\b|\ble but est\b", " ", t)
 
 def autre_employeur(fiche):
     """Vrai si un employeur hors des groupes suivis peut aller dans « A
@@ -1263,8 +1287,9 @@ def verifier(fiche):
             return None, "metier d'execution (%s)" % metier
 
     # Niveau : un refus dans le titre est sans appel, sinon on lit la fiche.
-    mauvais_titre = contient_mot(texte_de_niveau(titre), NIVEAU_KO)
-    if mauvais_titre:
+    niveau_titre = texte_de_niveau(titre)
+    mauvais_titre = contient_mot(niveau_titre, NIVEAU_KO)
+    if mauvais_titre and not contient_mot(niveau_titre, ["bac+4", "bac+5"]):
         return None, "niveau %s dans l'intitule" % mauvais_titre
     texte_niveau = texte_de_niveau(titre + " " + fiche["description"])
     bon = contient_mot(texte_niveau, NIVEAU_OK)
@@ -1319,8 +1344,6 @@ def charger_etat():
             # « A regarder », meritent un nouvel examen
             e["vues"] = {k: v for k, v in e["vues"].items()
                          if not v.get("motif", "").startswith("employeur hors perimetre")}
-            # anciennes empreintes, avant que signature() retire « Offre d' »
-            e["signatures"] = {re.sub(r"\|offre d(?:e|emploi)? ", "|", k): v for k, v in e["signatures"].items()}
             return e
         except Exception:
             pass
@@ -1582,8 +1605,9 @@ def envoyer(cfg, objet, texte, html, test):
     """Vrai si le mail est parti, faux sinon, INCERTAIN si la connexion a coupe
     pendant l'envoi. On ne reessaie que si le serveur n'a surement rien accepte :
     connexion ou identification en echec, ou refus explicite. Apres une coupure,
-    mieux vaut un recap manque qu'un doublon : ses offres reviennent le lendemain
-    dans les rappels, et le passage finit en rouge pour etre verifie."""
+    mieux vaut un recap manque qu'un doublon : ses offres sont dans la page de
+    suivi, celles des groupes suivis reviennent le lendemain dans les rappels, et
+    le passage finit en rouge pour etre verifie."""
     if test:
         log("--- MAIL (mode test, rien n'est envoye) ---")
         log("Objet : " + objet)
@@ -1780,7 +1804,7 @@ def passage(test=False, attendre=False):
             "employeur": nom_employeur(fiche) or
                          ("Employeur non précisé" if g == AUTRE_EMPLOYEUR else g),
             "groupe": g,
-            "commune": re.sub(r"\s+", " ", fiche["commune"]).strip(),
+            "commune": re.sub(r"\s+", " ", fiche.get("commune_affichee") or fiche["commune"]).strip(),
             "famille": famille_ou_motif,
             "niveau": fiche.get("niveau", "non precise"),
             "publiee": fiche["date"],
