@@ -604,7 +604,8 @@ def secret(nom):
 
 def offres_carrieres(nom, code, employeur, lecteur, reperes, deja):
     """Alternances du site carrieres d'un employeur suivi. La fiche n'est ouverte
-    que pour une annonce recente et jamais vue : la liste suffit aux autres."""
+    que pour une annonce jamais vue, recente et proche de Nantes : la liste
+    suffit pour ecarter les autres."""
     try:
         annonces = lecteur(telecharger)
     except carrieres.Panne as e:
@@ -612,16 +613,31 @@ def offres_carrieres(nom, code, employeur, lecteur, reperes, deja):
         return None
     offres = []
     for a in annonces:
-        description = ""
-        age = _age_jours(a["date"])
-        if code + "|" + a["ref"] not in deja and (age is None or age <= AGE_MAX_JOURS):
-            page = telecharger(a["url"])
-            if page is None:
+        commune, date, description = a.get("commune", ""), a.get("date", ""), ""
+        contrat, age = a.get("contrat", ""), _age_jours(date)
+        proche = (not commune or contient_mot(commune, COMMUNES_OK)
+                  or re.search(r"\b44(?:\d{3})?\b|loire", sans_accents(commune)))
+        if code + "|" + a["ref"] not in deja and proche and (age is None or age <= AGE_MAX_JOURS):
+            html = telecharger(a["url"])
+            if html is None:
                 continue             # non memorisee : relue au prochain passage
-            page = re.sub(r"<(script|style)\b.*?</\1>", " ", page, flags=re.S | re.I)
-            description = carrieres.entre(texte_brut(page), *reperes)
-        offres.append((a["ref"], fiche_api(a["url"], a["titre"], [a.get("employeur") or employeur],
-                                           a["commune"], a["date"], a["contrat"], description)))
+            fiche = analyser_fiche(html, a["url"])
+            texte = texte_brut(re.sub(r"<(script|style)\b.*?</\1>", " ", html, flags=re.S | re.I))
+            utile = carrieres.entre(texte, reperes) if reperes else texte
+            description = fiche["description"] or utile
+            contrat = contrat or fiche["contrat"]
+            if reperes:
+                lieu = carrieres.commune_de(texte)
+                connue = contient_mot(lieu, COMMUNES_OK)     # sans les mots qui suivent la ville
+                commune = connue.title() if connue else lieu or commune
+            elif not contient_mot(commune, COMMUNES_OK):
+                commune = fiche["commune"] or commune
+            if a.get("sans_date"):
+                m = re.search(r"Publiée? le ?:? ?(\d\d/\d\d/\d{4})", texte)
+                date = carrieres.date_jma(m.group(1)) if m else datetime.now(PARIS).strftime("%Y-%m-%d")
+            date = date or fiche["date"]
+        offres.append((a["ref"], fiche_api(a["url"], a["titre"], [employeur, a.get("entite")],
+                                           commune, date, contrat, description)))
     return offres
 
 def sources_api(deja=None):
@@ -1011,13 +1027,19 @@ _refus = {}                       # site -> acces refuses de suite
 def site_de(url):
     return (urlparse(url).hostname or "").lower()
 
-def telecharger(url):
+def telecharger(url, corps=None):
+    """Le texte de la page, ou None. Avec `corps`, une requete JSON, comme celles
+    que les pages de resultats de certains sites carrieres envoient elles-memes."""
     affiche = url.split("?")[0]      # sans parametres : le journal est public
     if not autorise(url):
         log("  robots.txt interdit : %s" % affiche)
         return None
     try:
-        r = requests.get(url, headers=ENTETES, timeout=TIMEOUT)
+        if corps:
+            r = requests.post(url, json=corps, timeout=TIMEOUT,
+                              headers=dict(ENTETES, **{"X-Requested-With": "XMLHttpRequest"}))
+        else:
+            r = requests.get(url, headers=ENTETES, timeout=TIMEOUT)
         time.sleep(DELAI_ENTRE_REQUETES)
         if r.status_code in (401, 403, 429):
             _refus[site_de(url)] = _refus.get(site_de(url), 0) + 1
@@ -1602,9 +1624,13 @@ def rediger(offres, rappels, stats, url_suivi, pannes, jour):
         liste(rappels, False)
 
     titre("Sources")
-    for nom, n in stats["sources"].items():
-        if nom not in pannes:
+    lues = [(nom, n) for nom, n in stats["sources"].items() if nom not in pannes]
+    for nom, n in lues:
+        if not nom.startswith("Site "):
             phrase("%s : %s" % (nom, pluriel(n, "annonce lue")))
+    sites = ["%s %d" % (nom[5:], n) for nom, n in lues if nom.startswith("Site ")]
+    if sites:
+        phrase("Alternances lues sur les sites des employeurs : %s" % ", ".join(sites))
     for nom in sorted(pannes):
         phrase("Sans réponse : %s (%s)" % (nom, pannes[nom]))
     if stats["reportees"]:

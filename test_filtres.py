@@ -968,7 +968,7 @@ print("\nSites carrieres :")
 import carrieres
 def panne_de(lecteur, page):
     try:
-        lecteur(lambda u: page)
+        lecteur(lambda u, corps=None: page)
     except carrieres.Panne as e:
         return str(e)
 LIGNE_SPIE = ('<li class="ts-offer-list-item offerlist-item "><a class="ts-offer-list-item__title-link " '
@@ -998,5 +998,90 @@ print("%-4s SPIE : une seule fiche ouverte, aucune si deja vue" % ("OK" if len(o
 for nom, page, attendu in [("offre illisible", PAGE_SPIE.replace("title-link", "titre"), "0 offres lues sur 2"),
                            ("filtre ignore", PAGE_SPIE.replace("Pays de la Loire", "France"), "filtre du site modifié"),
                            ("aucune reponse", None, "page illisible")]:
-    r = panne_de(carrieres.spie, page)
+    r = panne_de(carrieres.SITES[0][3], page)
     print("%-4s SPIE, %-16s -> %s" % ("OK" if r == attendu else "RATE", nom, r))
+
+def reponses(*pages):
+    """Un faux `lire` qui rend ces pages dans l'ordre, puis plus rien."""
+    suite = [json.dumps(p) if isinstance(p, dict) else p for p in pages]
+    return lambda u, corps=None: suite.pop(0) if suite else None
+SITE = {s[0][5:]: s for s in carrieres.SITES}
+
+CARTE = '<a class="x" href="/fr/emploi/nantes/x/1/%d" data-job-id="%d"><h2>%s</h2><span class="job-location">Nantes, France</span>%s</a>'
+def page_radancy(total, alternances, *cartes):
+    return ('<input data-field-name="job_type" data-display="Contrat d&#39;alternance" data-count="%d">'
+            '<section id="search-results" data-total-results="%d" data-total-pages="1"></section>'
+            '<div id="search-results-list">%s</div>' % (alternances, total, "".join(cartes)))
+TYPE = '<span class="link-job-type">%s</span>'
+c1, c2, c3 = (CARTE % (1, 1, "Charge d'affaires", TYPE % "Contrat d'alternance"), CARTE % (2, 2, "Chef de chantier", TYPE % "CDI"),
+              CARTE % (3, 3, "Charge d'etudes", ""))
+for nom, page, attendu in [("contrat lu sur la carte", page_radancy(2, 1, c1, c2), ["1"]),
+                           ("aucune alternance", page_radancy(1, 0, c2), []),
+                           ("contrat absent, fiche a ouvrir", page_radancy(3, 2, c1, c2, c3), ["1", "3"])]:
+    r = [o["ref"] for o in SITE["VINCI"][3](reponses(page))]
+    print("%-4s VINCI, %-31s -> %s" % ("OK" if r == attendu else "RATE", nom, r))
+for nom, page, attendu in [("offres manquantes", page_radancy(5, 1, c1), "1 offres lues sur 5"),
+                           ("page changee", "<html></html>", "compteur du site introuvable")]:
+    r = panne_de(SITE["Veolia"][3], page)
+    print("%-4s Veolia, %-18s -> %s" % ("OK" if r == attendu else "RATE", nom, r))
+
+JOB = {"jobSeqNo": "B1", "title": "Alternance Charge d'affaires", "type": "Apprenticeship (Apprenti)", "city": "Nantes",
+       "businessSegment": "EQUANS", "postedDate": "2026-12-30T00:00:00"}
+def phenom(job): return {"refineSearch": {"status": 200, "totalHits": 1, "data": {"jobs": [job]}}}
+r = SITE["Bouygues"][3](reponses(phenom(JOB)))[0]
+print("%-4s Bouygues -> %s, %s, %s" % ("OK" if (r["entite"], r["date"], r["commune"]) == ("EQUANS", "2026-12-30", "Nantes") else "RATE",
+                                       r["entite"], r["date"], r["commune"]))
+r = panne_de(SITE["Bouygues"][3], json.dumps(phenom(dict(JOB, type="Permanent"))))
+print("%-4s Bouygues, filtre ignore -> %s" % ("OK" if r == "filtre du site modifié" else "RATE", r))
+
+OFFRE_RTE = {"id": 7, "title": "Alternance - Ing&eacute;nieur r&eacute;seaux", "url": "https://x.test/rte", "contrat": "Alternance",
+             "departement": "Loire-Atlantique (44)", "region": "Pays de la Loire", "date": "1767312000"}
+r = SITE["RTE"][3](reponses({"offres": {"count": 1, "items": [{"type": "push_communiquant", "id": 1}, OFFRE_RTE]}}))
+print("%-4s RTE, encart ignore -> %s" % ("OK" if [(o["ref"], o["titre"], o["date"]) for o in r] == [("7", "Alternance - Ingénieur réseaux", "2026-01-02")] else "RATE", r[0]["date"]))
+
+def offre_sncf(i, contrat="ALTERNANCE"):
+    return {"id": i, "title": "Alternance genie civil", "company": "SNCF RESEAU", "location": "Nantes, Loire Atlantique (44)",
+            "publicationDate": "2026-12-20", "lastChangeDate": "2027-01-02", "customTags": [{"id": "187", "value": contrat}]}
+def page_sncf(total, *offres): return {"jobs": {"totalCount": total, "offers": list(offres)}}
+r = SITE["SNCF"][3](reponses(page_sncf(2, offre_sncf(1)), page_sncf(2, offre_sncf(2))))
+print("%-4s SNCF, deux pages -> %s" % ("OK" if [(o["ref"], o["date"]) for o in r] == [("1", "2026-12-20"), ("2", "2026-12-20")] else "RATE", len(r)))
+r = panne_de(SITE["SNCF"][3], json.dumps(page_sncf(1, offre_sncf(1, "CDI"))))
+print("%-4s SNCF, filtre ignore -> %s" % ("OK" if r == "filtre du site modifié" else "RATE", r))
+
+def article(titre, lieu, lien, texte=""):
+    return "<item><title>%s</title><link>%s</link><g:location>%s</g:location><description>%s</description></item>" % (titre, lien, lieu, texte)
+FLUX = '<?xml version="1.0"?><rss xmlns:g="http://base.google.com/ns/1.0"><channel>%s</channel></rss>' % "".join([
+    article("Alternance - Ingenieur maintenance gaz H/F (Nantes, FR, 44000)", "Nantes, FR, 44000", "https://x.test/grdf/job/Nantes-x/11/"),
+    article("Alternance - Charge d'affaires (Rennes, FR, 35000)", "Rennes, FR, 35000", "https://x.test/job/Rennes-x/12/", "Poste a Nantes"),
+    article("Ingenieur (Nantes, FR, 44000)", "Nantes, FR, 44000", "https://x.test/job/Nantes-y/13/"),
+    article("Alternance (Berlin, DE, 10115)", "Berlin, DE, 10115", "https://x.test/job/Berlin/14/")])
+r = [(o["ref"], o["titre"], o["entite"], o["commune"]) for o in SITE["ENGIE"][3](reponses(FLUX))]
+print("%-4s ENGIE et GRDF -> %s" % ("OK" if r == [("11", "Alternance - Ingenieur maintenance gaz H/F", "GRDF", "Nantes, FR, 44000"),
+                                                  ("12", "Alternance - Charge d'affaires", "ENGIE", "44")] else "RATE", r))
+
+# la fiche complete ce que la liste ne dit pas
+FICHES = {"https://x.test/rte": "<title>x</title><p>Menu BTS</p><p>Vos missions Lieu de travail : 6 Rue Kepler, 44240 La Chapelle-sur-Erdre</p>"
+                                "<p>Bac+5, maintenance des postes electriques</p><p>Ces offres pourraient aussi : BTS</p>",
+          "https://x.test/grdf/job/Nantes-x/11/": "<title>x</title><p>Mission gaz, ingenieur</p><p>Base salariale Mastere</p>",
+          "https://x.test/job/Rennes-x/12/": "<title>x</title><p>Publié le: 17/05/2026</p><p>Nantes</p>"}
+vrai = veille.telecharger
+OFFRE_RTE["date"] = str(int(datetime.now().timestamp()))
+try:
+    veille.telecharger = lambda u, corps=None: FICHES.get(u) or json.dumps({"offres": {"count": 1, "items": [OFFRE_RTE]}})
+    f = veille.offres_carrieres(*SITE["RTE"], {})[0][1]
+    r = veille.verifier(f)
+    print("%-4s RTE, commune et niveau lus sur la fiche -> %s, %s" % (
+          "OK" if r[0] == "RTE" and f["commune"] == "La Chapelle-Sur-Erdre" and "BTS" not in f["description"] else "RATE", f["commune"], r))
+    veille.telecharger = lambda u, corps=None: FICHES.get(u) or FLUX
+    gaz, affaires = [f for _, f in veille.offres_carrieres(*SITE["ENGIE"], {})]
+    r = (veille.verifier(gaz)[0], gaz["date"] == datetime.now().strftime("%Y-%m-%d"), affaires["date"])
+    print("%-4s GRDF datee du jour, ENGIE datee par la fiche -> %s" % ("OK" if r == ("GRDF", True, "2026-05-17") else "RATE", r))
+    veille.telecharger = lambda u, corps=None: None
+    r = veille.offres_carrieres(*SITE["SNCF"], {})
+    print("%-4s site muet signale -> %s" % ("OK" if r is None and veille._raisons.pop("Site SNCF") == "page illisible" else "RATE", r))
+finally:
+    veille.telecharger = vrai
+_, t, _ = veille.rediger([], [], {"ouvertes": 0, "reportees": 0, "pages": 3, "sources": {"Jobijoba": 72, "Site SPIE": 3, "Site RTE": 0}}, "",
+                         {"Site SNCF": "page illisible"}, "2027-01-04")
+print("%-4s sites regroupes sur une ligne du mail" % (
+      "OK" if "Alternances lues sur les sites des employeurs : SPIE 3, RTE 0" in t and "Sans réponse : Site SNCF (page illisible)" in t else "RATE"))
