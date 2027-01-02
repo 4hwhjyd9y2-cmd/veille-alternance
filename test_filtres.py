@@ -807,7 +807,7 @@ try:
         FauxSMTP.echecs, FauxSMTP.quitte_mal, FauxSMTP.envoyes = echecs, quitte_mal, 0
         r = (veille.envoyer(CFG, "objet", "texte", "html", False), FauxSMTP.envoyes)
         print("%-4s %-24s -> parti=%s, %d mail" % (("OK" if r == attendu else "RATE", nom) + r))
-    for nom, erreur, attendu in [("coupure pendant l'envoi", veille.smtplib.SMTPServerDisconnected("x"), (True, 1)),
+    for nom, erreur, attendu in [("coupure pendant l'envoi", veille.smtplib.SMTPServerDisconnected("x"), (veille.INCERTAIN, 1)),
                                  ("refus explicite", veille.smtplib.SMTPDataError(550, b"non"), (False, 3))]:
         FauxSMTP.echecs, FauxSMTP.quitte_mal, FauxSMTP.envoyes, FauxSMTP.pendant = 0, False, 0, erreur
         r = (veille.envoyer(CFG, "objet", "texte", "html", False), FauxSMTP.envoyes)
@@ -847,6 +847,16 @@ print("%-4s maintenance reconnue au premier essai" % (
       "OK" if len(appels) == 1 and veille._raisons.pop("La bonne alternance", "") == "site en maintenance" else "RATE"))
 print("%-4s une entree vide ne fait pas perdre les autres" % ("OK" if r3 and len(r3) == 2 else "RATE"))
 
+print("\nAnnonce publiee par erreur :")
+for nom, lien, t, emp, jour, attendu in [
+        ("HelloWork, republiee",      "https://x.test/emplois/85880176.html", "Offre d'Alternance Ingénieur d'Affaires Saint-Herblain (44)", "", "2027-01-03", True),
+        ("autre source",              "https://x.test/1", "Ingénieur d'affaires (H/F)", "SPIE THEPAULT", "2027-01-03", True),
+        ("autre offre Thepault",      "https://x.test/2", "Alternance Ingénieur études HTB", "SPIE THEPAULT", "2027-01-03", False),
+        ("meme titre, autre filiale", "https://x.test/3", "Ingénieur d'affaires (H/F)", "SPIE Facilities", "2027-01-03", False),
+        ("apres la date de fin",      "https://x.test/1", "Ingénieur d'affaires (H/F)", "SPIE THEPAULT", "2027-09-01", False)]:
+    r = veille.annonce_ecartee(lien, t, emp, jour)
+    print("%-4s %-26s -> %s" % ("OK" if r == attendu else "RATE", nom, "ecartee" if r else "gardee"))
+
 print("\nConfidentialite :")
 p = veille.nettoyer_params("https://www.linkedin.com/comm/jobs/view/4100?trackingId=a&midToken=b&otpToken=c")
 print("%-4s lien LinkedIn sans jeton -> %s" % ("OK" if p == "https://www.linkedin.com/comm/jobs/view/4100" else "RATE", p))
@@ -883,13 +893,17 @@ def passage_simule(envoi_reussi):
     objets, code = [], 0
     veille.FICHIER_ETAT, veille.FICHIER_OFFRES, veille.FICHIER_LOG = [os.path.join(dossier, n) for n in ("e.json", "o.json", "v.log")]
     with open(veille.FICHIER_ETAT, "w", encoding="utf-8") as f:
-        json.dump({"dernier_mail": "2026-12-31", "pannes": {"Hellowork": "2026-12-31"}, "signatures": {},
+        json.dump({"dernier_mail": "2026-12-31", "pannes": {"Hellowork": "2026-12-31"}, "signatures": {"EDF|offre d ingenieur essais": veille.datetime.now().strftime("%Y-%m-%d")},
                    "vues": {"LBA|k": {"le": "2026-12-27", "motif": "employeur hors perimetre (KEON)"},
                             "LBA|v": {"le": "2026-12-27", "motif": "commune hors Nantes"}}}, f)
     fk = fiche("Alternance Ingenieur Etudes Methanisation", "KEON", "Bouguenais", ECOLE)
     fs = fiche("Alternance Ingenieur d'affaires HTB", "SPIE", "Nantes", ECOLE)
     casse = dict(fs, titre=None)     # une fiche mal formee ne doit pas bloquer le recap
+    # l'employeur n'est ecrit que dans l'adresse de l'expediteur
+    fa = veille.fiche_alerte("https://x.test/z", "Alternance Ingenieur maintenance", "Nantes, ecrire a rh@exemple.test",
+                             "noreply@hris-suez.exemple.test", fs["date"], "alternance", "Mon alerte")
     veille.sources_api = lambda deja: [("La bonne alternance", "LBA", [("x", casse), ("k", fk), ("s", fs), ("v", fs)]),
+                                       ("Alertes mail", "MAIL", [("z", fa)]),
                                        ("France Travail", "FT", None)]
     veille.SOURCES, veille.retiree = [], lambda u: False
     veille.envoyer = lambda cfg, objet, texte, html, test: objets.append(objet) or envoi_reussi
@@ -906,9 +920,15 @@ def passage_simule(envoi_reussi):
     return etat, offres, objets, code
 etat, offres, objets, code = passage_simule(True)
 print("%-4s un seul mail, offre KEON reexaminee -> %s" % (
-      "OK" if len(objets) == 1 and objets[0].endswith("1 nouvelle offre, 1 à regarder") and code == 0 else "RATE", objets))
+      "OK" if len(objets) == 1 and objets[0].endswith("2 nouvelles offres, 1 à regarder") and code == 0 else "RATE", objets))
 print("%-4s etat et offres enregistres" % (
-      "OK" if etat.get("dernier_passage") and "pannes" not in etat and [o["groupe"] for o in offres] == ["Autre employeur", "SPIE"] else "RATE"))
+      "OK" if etat.get("dernier_passage") and "pannes" not in etat and sorted(o["groupe"] for o in offres) == ["Autre employeur", "SPIE", "Suez"] else "RATE"))
+print("%-4s ancienne empreinte convertie" % ("OK" if "EDF|ingenieur essais" in etat["signatures"] else "RATE"))
+print("%-4s alerte Suez rattachee, aucune adresse publiee" % (
+      "OK" if "@" not in json.dumps(offres) and any("(adresse)" in o["missions"] for o in offres) else "RATE"))
+etat, offres, objets, code = passage_simule(veille.INCERTAIN)
+print("%-4s envoi incertain : tout est enregistre, passage en rouge" % (
+      "OK" if code and etat.get("dernier_passage") and len(offres) == 3 else "RATE"))
 etat, offres, objets, code = passage_simule(False)
 print("%-4s envoi en echec : rien d'enregistre, code 1" % (
       "OK" if code == 1 and "dernier_passage" not in etat and not offres else "RATE"))

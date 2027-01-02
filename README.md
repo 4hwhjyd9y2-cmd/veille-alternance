@@ -320,8 +320,14 @@ ne doit jamais ressembler a un resultat.
 
 L'envoi est tente trois fois, seulement quand le serveur n'a surement rien
 accepte. S'il echoue, rien n'est enregistre, le passage finit en rouge, et le
-suivant reprend les memes offres. Une coupure pendant l'envoi compte comme un
-envoi, pour ne jamais creer de doublon.
+suivant reprend les memes offres. Une coupure pendant l'envoi n'est
+pas retentee, pour ne jamais creer de doublon : tout est enregistre, mais le
+passage finit en rouge, car le mail a pu ne pas arriver.
+
+Un passage vert veut donc dire que le recap du jour est parti.
+
+Une annonce publiee par erreur et republiee par les sites s'ecarte dans
+`ANNONCES_ECARTEES`, avec une date de fin.
 
 ### Options en ligne de commande
 

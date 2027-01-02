@@ -69,6 +69,9 @@ jobs:
         run: python veille.py ${{ inputs.essai && '--test' || '' }}
 
       - name: Enregistrer les offres et les annonces deja vues
+        # meme apres un envoi incertain, qui finit en rouge : sans cet etat, la
+        # relance enverrait un doublon. Apres un envoi rate, il n'y a rien a pousser.
+        if: ${{ !cancelled() }}
         run: |
           git config user.name "veille-bot"
           git config user.email "veille-bot@users.noreply.github.com"

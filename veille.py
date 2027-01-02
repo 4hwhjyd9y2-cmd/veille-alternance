@@ -460,10 +460,14 @@ def fiche_api(url, titre, employeurs, commune, date, contrat, description):
 
 ADRESSE_MAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
 
+def ecrivable(texte):
+    """Sans demi-emoji : un seul, impossible a ecrire, bloquait tout l'envoi."""
+    return str(texte).encode("utf-8", "ignore").decode("utf-8")
+
 def publiable(texte):
-    """Le texte sans adresse mail ni caractere impossible a ecrire : le journal
-    et offres.json sont publics, et un emoji coupe en deux bloquait l'envoi."""
-    return ADRESSE_MAIL.sub("(adresse)", str(texte)).encode("utf-8", "ignore").decode("utf-8")
+    """Sans adresse mail : le journal et offres.json sont publics. A appliquer
+    apres verifier(), qui lit l'employeur dans l'adresse de l'expediteur."""
+    return ADRESSE_MAIL.sub("(adresse)", ecrivable(texte))
 
 def _ref_api(valeur):
     return re.sub(r"[^A-Za-z0-9_.:-]", "_", str(valeur))
@@ -1315,6 +1319,8 @@ def charger_etat():
             # « A regarder », meritent un nouvel examen
             e["vues"] = {k: v for k, v in e["vues"].items()
                          if not v.get("motif", "").startswith("employeur hors perimetre")}
+            # anciennes empreintes, avant que signature() retire « Offre d' »
+            e["signatures"] = {re.sub(r"\|offre d(?:e|emploi)? ", "|", k): v for k, v in e["signatures"].items()}
             return e
         except Exception:
             pass
@@ -1382,6 +1388,21 @@ def signature(fiche, groupe):
             break
     return (groupe + "|" + t[:40]).strip()
 
+# Annonces publiees par erreur, que les sites republient. « fin » : passe cette
+# date, une vraie offre au meme intitule est de nouveau signalee.
+ANNONCES_ECARTEES = [
+    {"refs": ["85880176", "79c5a8837df976bfa8580d8e346ee06f"], "employeur": "thepault",
+     "titres": ["ingenieur d affaires", "ingenieur d affaires htb"], "fin": "2027-04-01"},
+]
+
+def annonce_ecartee(lien, titre, employeur, jour):
+    for a in ANNONCES_ECARTEES:
+        if jour < a["fin"] and (any(r in (lien or "") for r in a["refs"]) or (
+                contient_mot(employeur, [a["employeur"]])
+                and signature({"titre": titre}, "").lstrip("|") in a["titres"])):
+            return True
+    return False
+
 OFFRE_RETIREE = re.compile(r"(?:offre|annonce)(?: d'emploi)? (?:n'est plus (?:disponible|en ligne|active)"
                            r"|a expire|est expiree|expiree|a ete pourvue|est pourvue|pourvue)\b")
 
@@ -1408,6 +1429,8 @@ def offres_a_rappeler(donnees):
     for o in donnees["offres"]:
         age = _age_jours(o.get("ajoutee"))
         if o.get("groupe") != AUTRE_EMPLOYEUR and age is not None and age < RAPPEL_JOURS \
+                and not annonce_ecartee(o.get("lien"), o["titre"], o["employeur"],
+                                        datetime.now(PARIS).strftime("%Y-%m-%d")) \
                 and not retiree(o.get("lien")):
             lot.append(o)
     return lot
@@ -1553,11 +1576,14 @@ def rediger(offres, rappels, stats, url_suivi, pannes, jour):
     objet = "Veille alternance du %s : %s" % (jour_fr(jour), ", ".join(bilan))
     return objet, "\n".join(lignes), "".join(html)
 
+INCERTAIN = "incertain"
+
 def envoyer(cfg, objet, texte, html, test):
-    """Vrai si le mail est parti. On ne reessaie que si le serveur n'a surement
-    rien accepte : connexion ou identification en echec, ou refus explicite. Une
-    coupure pendant l'envoi compte comme un envoi : mieux vaut un recap manque
-    qu'un doublon, et ses offres reviennent le lendemain dans les rappels."""
+    """Vrai si le mail est parti, faux sinon, INCERTAIN si la connexion a coupe
+    pendant l'envoi. On ne reessaie que si le serveur n'a surement rien accepte :
+    connexion ou identification en echec, ou refus explicite. Apres une coupure,
+    mieux vaut un recap manque qu'un doublon : ses offres reviennent le lendemain
+    dans les rappels, et le passage finit en rouge pour etre verifie."""
     if test:
         log("--- MAIL (mode test, rien n'est envoye) ---")
         log("Objet : " + objet)
@@ -1577,22 +1603,25 @@ def envoyer(cfg, objet, texte, html, test):
     for essai in range(MAIL_ESSAIS):
         if essai:
             time.sleep(MAIL_PAUSE)
-        commence = False
+        commence = accepte = False
         try:
             with smtplib.SMTP_SSL(cfg["serveur"], cfg["port"], timeout=60) as s:
                 s.login(cfg["expediteur"], cfg["mot_de_passe"])
                 commence = True
                 s.send_message(msg)
+                accepte = True
                 log("Mail envoye.")
                 return True
         except Exception as e:
             # le type seulement : le message d'erreur peut citer l'adresse
+            if accepte:
+                return True          # seule la fermeture de la connexion a echoue
             nom = type(e).__name__
             refuse = isinstance(e, (smtplib.SMTPResponseException, smtplib.SMTPRecipientsRefused,
                                     smtplib.SMTPNotSupportedError))
             if commence and isinstance(e, OSError) and not refuse:
-                log("Coupure pendant ou apres l'envoi (%s) : mail considere comme parti." % nom)
-                return True
+                log("Coupure pendant l'envoi (%s) : aucun nouvel essai, pour eviter un doublon." % nom)
+                return INCERTAIN
             log("Envoi impossible (%s)" % nom)
     return False
 
@@ -1719,8 +1748,12 @@ def passage(test=False, attendre=False):
         stats["ouvertes"] += 1
         try:
             fiche = fiche or analyser_fiche(html, url)
-            fiche = {k: publiable(v) if isinstance(v, str) and k != "url" else v for k, v in fiche.items()}
+            fiche = {k: ecrivable(v) if isinstance(v, str) else v for k, v in fiche.items()}
             g, famille_ou_motif = verifier(fiche)
+            if g and annonce_ecartee(url, fiche["titre"], " ".join(
+                    [fiche["employeur_declare"], fiche.get("titre_brut", ""),
+                     fiche["description"][:1500], fiche.get("texte", "")[:800]]), aujourdhui):
+                g, famille_ou_motif = None, "annonce publiee par erreur"
         except Exception as e:
             # une annonce mal formee ne doit pas priver du recap
             log("  fiche illisible [%s] %s (%s)" % (source, ref, type(e).__name__))
@@ -1756,6 +1789,7 @@ def passage(test=False, attendre=False):
             "source": "veille",
             "ajoutee": aujourdhui,
         }
+        offre = {k: v if k == "lien" else publiable(v) for k, v in offre.items()}
         retenues.append(offre)
         deja[cle] = {"le": aujourdhui, "motif": "retenue"}
         tag, suite = trace_source(source, fiche)
@@ -1778,7 +1812,8 @@ def passage(test=False, attendre=False):
         if pause:
             log("Mail pret, envoi a %dh." % HEURE_ENVOI)
             time.sleep(pause)
-    if not envoyer(cfg, objet, texte, html_mail, test):
+    parti = envoyer(cfg, objet, texte, html_mail, test)
+    if not parti:
         # rien n'est enregistre : le passage suivant reprend les memes offres,
         # et l'echec se voit dans l'onglet Actions
         log("MAIL NON ENVOYE : le prochain passage reprendra tout.")
@@ -1795,6 +1830,10 @@ def passage(test=False, attendre=False):
 
     log("Termine : %d retenues, %d fiches ouvertes, %d reportees, %ds restantes."
         % (len(retenues), stats["ouvertes"], stats["reportees"], chrono.reste()))
+    if parti == INCERTAIN:
+        # tout est enregistre, donc pas de doublon a la relance, mais un passage
+        # vert voudrait dire que le mail est bien parti
+        sys.exit("ENVOI INCERTAIN : le recap du jour a pu ne pas arriver.")
     return retenues
 
 def heure_de_passer(etat, maintenant=None):
