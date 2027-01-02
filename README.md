@@ -51,7 +51,7 @@ ete choisis en partant de Nantes : grands employeurs installes dans la zone,
 avec des postes d'ingenieur dans les memes domaines et des avantages proches.
 Idex est plus petit que les autres (5 000 a 10 000 salaries) mais affiche
 13e mois et prime de vacances. Idex et Vaillant Group sont inconnus de Jobijoba :
-Idex est lu sur HelloWork et La bonne alternance, Saunier Duval sur Jobijoba. Les filiales
+Idex est lu sur HelloWork et La bonne alternance, Saunier Duval sur Jobijoba et sur son site. Les filiales
 sont declarees nommement dans le code, parce que les annonces sortent presque
 toujours au nom de la filiale : Omexom, Citeos, Cegelec et Actemium pour VINCI,
 Dalkia, Enedis et EDF Renouvelables pour EDF, Equans, Axima, Ineo et Colas pour Bouygues,
@@ -157,7 +157,8 @@ quand le site sait filtrer, sinon de toute la France, et compare le nombre lu au
 compteur affiche. Un ecart, un filtre ignore ou une page changee leve `Panne` :
 le mail dit « Sans reponse » plutot que « rien de neuf ». `offres_carrieres`
 n'ouvre ensuite la fiche que des annonces jamais vues, recentes et proches de
-Nantes, puis les memes filtres et le meme anti-doublon s'appliquent. Ces sites
+Nantes, puis les memes filtres et le meme anti-doublon s'appliquent. Une fiche
+qui ne s'ouvre pas est signalee dans le mail et relue au passage suivant. Ces sites
 sont lus avant Jobijoba : le lien du mail mene donc d'abord au site officiel.
 Les adresses choisies sont permises par les `robots.txt`. Pour ajouter un site,
 ecrire un lecteur et une ligne dans `SITES`.
@@ -445,6 +446,8 @@ erreurs.
 | « dans le but de » pris pour un BUT, « Bac +5 » non reconnu | mots compares sans tenir compte de la tournure ni des espaces | `texte_de_niveau` |
 | Alternances d'ingenieur ecartees pour leur seul employeur (methanisation a Bouguenais, charge d'affaires energie a Nantes) | les dix-huit groupes etaient le seul perimetre | section « A regarder » |
 | Impossible de savoir d'ou venait une offre ecartee | le journal ne nommait pas la source | `[SOURCE]` sur chaque ligne, et pour une alerte l'expediteur, le sujet et le lien sans parametres |
+| Commune jugee nantaise a cause de « parties prenantes » | « nantes » etait cherche n'importe ou dans la description | `commune_citee`, qui lit aussi « ST HERBLAIN » |
+| Un site carrieres qui renomme un contrat ou une region aurait affiche zero offre sans alerte | ces sites repondent « 0 » a un filtre inconnu | zero offre sur toute la France ou toute la region leve `Panne` |
 
 ---
 

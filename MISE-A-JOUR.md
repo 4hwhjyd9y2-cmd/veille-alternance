@@ -17,6 +17,7 @@ l'installation puis a consulter.
 | Fichier | Quoi faire |
 |---|---|
 | `veille.py` | **remplacer** par le nouveau, entierement reecrit |
+| `carrieres.py` | **ajouter** : `veille.py` ne demarre pas sans lui |
 | `.github/workflows/veille.yml` | **remplacer** : un passage par jour a 8h, heure de Paris, ete comme hiver |
 | `index.html` | **ajouter** : la page de suivi des candidatures |
 | `offres.json` | **ajouter** : le pont entre la veille et la page de suivi |
@@ -81,7 +82,7 @@ aujourd'hui.
 ## Etape 3. Deposer les nouveaux fichiers
 
 1. **Add file**, puis **Upload files**.
-2. Envoie `veille.py`, `index.html`, `offres.json` et `config.exemple.ini`.
+2. Envoie `veille.py`, `carrieres.py`, `index.html`, `offres.json` et `config.exemple.ini`.
    GitHub ecrase les fichiers de meme nom, c'est ce qu'on veut.
 3. **Commit changes**.
 
@@ -264,6 +265,7 @@ envoie toujours son mail.
 | Fichier | Role |
 |---|---|
 | `veille.py` | le programme |
+| `carrieres.py` | la lecture des sites carrieres |
 | `.github/workflows/veille.yml` | la planification GitHub |
 | `index.html` | la page de suivi des candidatures |
 | `offres.json` | les offres retenues, ecrit par le script, lu par la page |

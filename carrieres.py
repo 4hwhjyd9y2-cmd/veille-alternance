@@ -38,15 +38,26 @@ def entre(texte, reperes):
     return texte[:j] if j > 0 else texte
 
 def commune_de(texte):
-    """« Lieu de travail 31 Rue Bobby Sands, 44800 Saint-Herblain » ; la liste
+    """« Lieu de travail 31 Rue Bobby Sands, 44800 Saint-Herblain » (SPIE) ou
+    « Loire Atlantique (44) Ville NANTES Langue de l'offre » (Enedis) ; la liste
     du site donne parfois la ville du recruteur, ou seulement le departement."""
+    m = re.search(r"\bVille ([A-ZÀ-Ý][A-Za-zÀ-ÿ' -]{1,40}?) Langue de l", texte)
+    if m:
+        return m.group(1)
     m = re.search(r"Lieu(?: d[eu] [^:]{3,25}?)? ?:? [^:]{0,120}?\b(\d{5}) ([A-ZÉÈ][A-Za-zÀ-ÿ' -]{2,40})", texte)
     return "%s %s" % (m.group(2).strip(), m.group(1)) if m else ""
 
-def controler(lues, annoncees):
+def position_de(html):
+    """(latitude, longitude) du lien Google Maps d'une fiche RTE, qui n'ecrit
+    que le departement, sinon None."""
+    m = re.search(r"maps/search/\?[^\"']*query=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)", html or "")
+    return (float(m.group(1)), float(m.group(2))) if m else None
+
+def controler(lues, annoncees, ecart=0):
     """Le nombre lu doit coller au compteur du site. Une offre peut etre retiree
-    pendant la lecture, ou comptee sans etre servie (SNCF) : on tolere un dixieme."""
-    if lues < annoncees * 0.9:
+    pendant la lecture : on tolere un dixieme, et `ecart` offres si le site en
+    compte qu'il ne sert pas (SNCF)."""
+    if lues < annoncees * 0.9 and (not lues or annoncees - lues > ecart):
         raise Panne("%d offres lues sur %d" % (lues, annoncees))
 
 def page(lire, url, corps=None):
@@ -127,11 +138,17 @@ def radancy(hote, region):
     def lecteur(lire):
         h = page(lire, hote + region)
         total, pages = compteur("data-total-results", h), compteur("data-total-pages", h)
-        attendues = 0
+        if not total:                # tous contrats confondus : jamais vrai pour une region
+            raise Panne("aucune offre dans la région")
+        attendues = tous = 0
         for m in re.findall(r'<input[^>]*data-field-name="job_type"[^>]*>', h):
             attributs = dict(re.findall(r'([\w-]+)="([^"]*)"', m))
+            nombre = int(attributs.get("data-count") or 0)
+            tous += nombre
             if ALTERNANCE.search(_html.unescape(attributs.get("data-display", ""))):
-                attendues += int(attributs.get("data-count") or 0)
+                attendues += nombre
+        if tous < total * 0.9:       # sans ce filtre, zero alternance ne prouverait rien
+            raise Panne("compteur des contrats introuvable")
         cartes = {}
         for n in range(1, min(pages, PAGES_MAX) + 1):
             if n > 1:
@@ -173,6 +190,8 @@ def bouygues(lire):
         if d.get("status") != 200 or "totalHits" not in d:
             raise Panne("réponse inattendue")
         total, avant = d["totalHits"], len(offres)
+        if not total:                # un nom de contrat change donne zero, pas une erreur
+            raise Panne("aucune alternance en France")
         for j in d["data"]["jobs"]:
             if j.get("type") != contrat:
                 raise Panne("filtre du site modifié")
@@ -186,7 +205,8 @@ def bouygues(lire):
     return list(offres.values())
 
 def rte(lire):
-    """La liste ne donne que le departement, la commune est sur la fiche."""
+    """La liste et la fiche ne donnent que le departement ; la fiche a un lien
+    Google Maps, lu par position_de. Un contrat inconnu rend toutes les offres."""
     offres, n = {}, 1
     while True:
         d = reponse_json(lire, "https://www.rte-france.com/espace-carriere/filter", {
@@ -214,6 +234,8 @@ def sncf(lire):
             "facets": {"187": ["2230"]}, "currentPage": n, "loadOffers": True}).get("jobs")
         if not isinstance(jobs, dict) or "totalCount" not in jobs:
             raise Panne("réponse inattendue")
+        if not jobs["totalCount"]:   # un code de contrat change donne zero, pas une erreur
+            raise Panne("aucune alternance en France")
         avant = len(offres)
         for o in jobs["offers"]:
             contrat = " ".join(t.get("value", "") for t in o.get("customTags", []) if t.get("id") == "187")
@@ -226,7 +248,7 @@ def sncf(lire):
         if len(offres) >= jobs["totalCount"] or len(offres) == avant or n >= 15:
             break
         n += 1
-    controler(len(offres), jobs["totalCount"])
+    controler(len(offres), jobs["totalCount"], ecart=1)
     return list(offres.values())
 
 # --------------------------------------------------------------------------
@@ -276,11 +298,11 @@ SITES = [
     ("Site Bouygues", "BOUYGUES-SITE", "Bouygues", bouygues, None),
     ("Site Enedis", "ENEDIS-SITE", "Enedis", talentsoft(
         "https://agregateur-recrutement.enedis.fr", "liste-toutes-offres.aspx", {"34948": "Alternance"},
-        {"214": "Pays de Loire"}, ("entite", "lieu")), ("Informations générales", None)),
+        {"214": "Pays de Loire"}, ("entite", "lieu")), ("Informations générales", "Ces offres pourraient")),
     ("Site NaTran", "NATRAN-SITE", "NaTran", talentsoft(
         "https://natran-recrute.talent-soft.com", "liste-toutes-offres.aspx",
         {"4357": "Apprentissage / Professionnalisation", "4162": "Contrat d'apprentissage",
-         "4163": "Contrat de professionnalisation"}, {}, ("contrat", "lieu")), ("Informations générales", None)),
+         "4163": "Contrat de professionnalisation"}, {}, ("contrat", "lieu")), ("Informations générales", "Ces offres pourraient")),
     ("Site RTE", "RTE-SITE", "RTE", rte, ("Vos missions", "Ces offres pourraient")),
     ("Site SNCF", "SNCF-SITE", "SNCF", sncf, None),
     ("Site ENGIE", "ENGIE-SITE", "", flux("jobs.engie.com", "ENGIE"), ("Publié le", "Base salariale")),
