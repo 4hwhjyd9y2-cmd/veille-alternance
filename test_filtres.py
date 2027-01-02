@@ -398,9 +398,9 @@ print("\nSources en panne :")
 objet_p, _, _ = veille.rediger([], [], STATS, "", dict.fromkeys(veille.NOMS_SITES.values(), "aucune annonce lue"), "2027-01-04")
 print("%-4s deux grands sites muets -> %s" % ("OK" if objet_p.endswith(": sources principales en panne") else "RATE", objet_p))
 objet_p, texte_p, html_p = veille.rediger([], [], STATS, "", {"HelloWork": "aucune annonce lue"}, "2027-01-04")
-print("%-4s un seul site en panne -> %s" % ("OK" if objet_p.endswith(": rien de neuf") and "En panne aujourd'hui : HelloWork" in texte_p else "RATE", objet_p))
+print("%-4s un seul site en panne -> %s" % ("OK" if objet_p.endswith(": rien de neuf") and "Sans réponse aujourd'hui : HelloWork" in texte_p else "RATE", objet_p))
 print("%-4s panne citee dans les sources" % (
-      "OK" if "En panne : HelloWork (aucune annonce lue)" in texte_p and "HelloWork" in html_p else "RATE"))
+      "OK" if "Sans réponse : HelloWork (aucune annonce lue)" in texte_p and "HelloWork" in html_p else "RATE"))
 
 # --- correctifs alertes ----------------------------------------------------
 print("\nCorrectifs alertes :")
@@ -649,6 +649,21 @@ for t, attendu in [("Ingénieur électricité en alternance", True), ("Alternanc
     r = veille._lien_offre("https://x.test/job/1", t)
     print("%-4s %-42s -> %s" % ("OK" if r == attendu else "RATE", t, r))
 
+print("\nBoutons des alertes :")
+def titres(corps):
+    m = veille.email.message.EmailMessage()
+    m.set_content(corps, subtype="html")
+    return [t for _, t, _ in veille.liens_du_mail(m)]
+BOUTON = '<a href="https://suez.test/job/%d">Afficher le poste</a>'
+for nom, corps, attendu in [
+        ("intitule au-dessus", "<p>Bonjour Prenom, tes alternances</p><table><tr><td>Alternance Ing&eacute;nieur travaux</td></tr>"
+                               "<tr><td>Nantes, France</td></tr><tr><td>" + BOUTON % 1 + "</td></tr>"
+                               "<tr><td>Alternance HSE</td></tr><tr><td>" + BOUTON % 2 + "</td></tr></table>",
+         ["Alternance Ingénieur travaux", "Alternance HSE"]),
+        ("salutation jamais reprise", "<p>Bonjour Prenom, tes alternances</p>" + BOUTON % 3, ["Afficher le poste"])]:
+    r = titres(corps)
+    print("%-4s %-26s -> %s" % ("OK" if r == attendu else "RATE", nom, r))
+
 # --- recap quotidien de 8h -------------------------------------------------
 print("\nMode de lancement :")
 CAS_MODE = [
@@ -803,7 +818,7 @@ print("%-4s aucune adresse dans le journal" % ("OK" if "@" not in "".join(veille
 
 print("\nLa bonne alternance, reponse illisible :")
 class Illisible:
-    status_code, headers, content, text = 200, {"Content-Type": "text/html"}, b"<html>", "<title>Maintenance</title>"
+    status_code, headers, content, text = 200, {"Content-Type": "text/html"}, b"<html>", "<title>Erreur</title>"
     def json(self): raise ValueError("Expecting value")
 suite = []
 vrai_get, vrais_delais = veille.requests.get, (veille.DELAI_ENTRE_REQUETES, veille.LBA_PAUSE)
@@ -819,6 +834,17 @@ try:
 finally:
     veille.requests.get, (veille.DELAI_ENTRE_REQUETES, veille.LBA_PAUSE) = vrai_get, vrais_delais
 print("%-4s deuxieme essai lu, puis panne apres trois echecs" % ("OK" if r1 and len(r1) == 2 and r2 is None else "RATE"))
+class Maintenance(Illisible):
+    text = "<title>La bonne alternance, maintenance technique</title>"
+appels = []
+vrai = veille.requests.get
+veille.requests.get = lambda *a, **k: appels.append(1) or Maintenance()
+try:
+    veille.offres_lba("cle")
+finally:
+    veille.requests.get = vrai
+print("%-4s maintenance reconnue au premier essai" % (
+      "OK" if len(appels) == 1 and veille._raisons.pop("La bonne alternance", "") == "site en maintenance" else "RATE"))
 print("%-4s une entree vide ne fait pas perdre les autres" % ("OK" if r3 and len(r3) == 2 else "RATE"))
 
 print("\nConfidentialite :")

@@ -417,9 +417,9 @@ erreurs.
 | Aucun passage les 1er et 2 decembre 2026 | les deux declenchements GitHub sont partis le lendemain a 3h et 5h de Paris, avant 8h | le passage est lance par la tache Claude ; un cron de nuit ne rattrape qu'apres deux jours entiers manques, pour ne pas prendre la place du recap de 8h |
 | Recap recu l'apres-midi ou le soir au lieu de 8h | GitHub execute ses crons avec des heures de retard (premier depart a 15h48 en mediane fin 2026) | lancement a la demande a 7h37, et attente de 8h dans le script |
 | Un passage reste en file pouvait envoyer un second mail | il travaillait sur la version du depot au moment du declenchement, donc sans l'etat ecrit par le passage precedent | `ref` dans l'etape checkout de `veille.yml` |
-| La bonne alternance « en panne » quatre fois fin decembre 2026 | reponse illisible avec un code 200 | `lire_lba` reessaie et journalise le type de contenu recu |
+| La bonne alternance « en panne » quatre fois fin decembre 2026 | reponse illisible avec un code 200 | `lire_lba` reessaie, et le mail dit « site en maintenance » quand la page recue l'annonce |
 | Adresse mail en clair dans le journal public | `envoyer` l'ecrivait a chaque envoi | « Mail envoye. », et seulement le type des erreurs SMTP |
-| Alertes Suez toutes ecartees, sous le titre « Afficher le poste » | le titre de la page remplacait l'intitule donne par le mail | le mail fait foi quand la page n'a pas d'intitule structure |
+| Alertes Suez toutes ecartees, sous le titre « Afficher le poste » | le lien est un bouton, l'intitule est ecrit au-dessus | `intitule_avant` prend la ligne la plus proche qui parle d'alternance ou d'ingenieur |
 | Alertes « electricite » et « management » perdues sans trace | « ici » et « manage », cherches n'importe ou dans l'intitule, ecartaient ces mots | `contient_mot` dans `_lien_offre` |
 | « dans le but de » pris pour un BUT, « Bac +5 » non reconnu | mots compares sans tenir compte de la tournure ni des espaces | `texte_de_niveau` |
 | Alternances d'ingenieur ecartees pour leur seul employeur (methanisation a Bouguenais, charge d'affaires energie a Nantes) | les dix-huit groupes etaient le seul perimetre | section « A regarder » |

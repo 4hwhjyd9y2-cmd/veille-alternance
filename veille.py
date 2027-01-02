@@ -468,6 +468,8 @@ def publiable(texte):
 def _ref_api(valeur):
     return re.sub(r"[^A-Za-z0-9_.:-]", "_", str(valeur))
 
+_raisons = {}                     # source -> pourquoi elle n'a rien donne
+
 def lire_lba(cle):
     """La reponse de l'API, ou None. Fin decembre 2026, elle a renvoye quatre
     fois un contenu illisible avec un code 200 : on reessaie, et le journal dit
@@ -497,6 +499,9 @@ def lire_lba(cle):
             log("  La bonne alternance : reponse illisible (%s, %d octets, titre : %s)"
                 % (r.headers.get("Content-Type"), len(r.content),
                    texte_brut(titre.group(1))[:80] if titre else "aucun"))
+            if titre and "maintenance" in sans_accents(titre.group(1)):
+                _raisons["La bonne alternance"] = "site en maintenance"
+                return None          # inutile d'insister
             continue
         if isinstance(donnees, dict) and isinstance(donnees.get("jobs"), list):
             return donnees
@@ -737,6 +742,22 @@ def _lien_offre(url, titre):
         return False
     return not contient_mot(t, LIENS_TEXTE_KO)
 
+# un bouton ne dit pas l'intitule : il est ecrit au-dessus (alertes Suez)
+BOUTONS = ["afficher le poste", "afficher l'offre", "voir le poste", "voir l'annonce", "view job"]
+
+def intitule_avant(avant):
+    """L'intitule d'offre le plus proche au-dessus d'un bouton, ou "". Il doit
+    parler d'alternance ou d'ingenieur : une salutation ne doit pas etre publiee."""
+    avant = re.split(r"</a>", avant, flags=re.I)[-1]
+    avant = re.sub(r"<br\b[^>]*>|</(?:p|td|th|tr|div|li|h\d|span|table)>", "\n", avant, flags=re.I)
+    lignes = [re.sub(r"\s+", " ", l).strip()
+              for l in _html.unescape(re.sub(r"<[^>]*>", " ", avant)).split("\n")]
+    for ligne in [l for l in reversed(lignes) if l][:8]:
+        if (contient_mot(ligne, MOTS_ALTERNANCE + ["ingenieur"]) and _lien_offre("https://x", ligne)
+                and not sans_accents(ligne).startswith(("bonjour", "cher", "hello"))):
+            return ligne
+    return ""
+
 def liens_du_mail(msg):
     """[(url, intitule, texte autour du lien)] pour chaque lien d'offre du mail."""
     html, texte = _parties(msg)
@@ -748,6 +769,8 @@ def liens_du_mail(msg):
             url = _html.unescape(m.group(1)).strip()
             titre = re.sub(r"\s+", " ", _html.unescape(re.sub(r"<[^>]+>", " ", m.group(2)))).strip()
             titre = re.sub(r"\s*\bjob details\s*$", "", titre, flags=re.I).strip()
+            if sans_accents(titre).replace("\u2019", "'") in BOUTONS:
+                titre = intitule_avant(corps[max(0, m.start() - 6000):m.start()]) or titre
             if url in vus or not _lien_offre(url, titre):
                 continue
             vus.add(url)
@@ -1492,7 +1515,7 @@ def rediger(offres, rappels, stats, url_suivi, pannes, jour):
     if nouvelles:
         liste(nouvelles, True)
     elif pannes:
-        phrase("Rien de neuf dans les sources lues. En panne aujourd'hui : %s." % ", ".join(sorted(pannes)))
+        phrase("Rien de neuf dans les sources lues. Sans réponse aujourd'hui : %s." % ", ".join(sorted(pannes)))
     else:
         phrase("Rien de neuf aujourd'hui chez tes %d employeurs." % len(EMPLOYEURS))
     if autres:
@@ -1510,7 +1533,7 @@ def rediger(offres, rappels, stats, url_suivi, pannes, jour):
         if nom not in pannes:
             phrase("%s : %s" % (nom, pluriel(n, "annonce lue")))
     for nom in sorted(pannes):
-        phrase("En panne : %s (%s)" % (nom, pannes[nom]))
+        phrase("Sans réponse : %s (%s)" % (nom, pannes[nom]))
     if stats["reportees"]:
         phrase("%s au prochain passage, faute de temps." % pluriel(stats["reportees"], "annonce reportée"))
     if url_suivi:
@@ -1608,7 +1631,7 @@ def passage(test=False, attendre=False):
     pannes = {}
     for groupe, site, offres in sources_api(deja):
         if offres is None:
-            pannes[groupe] = "pas de réponse lisible"
+            pannes[groupe] = _raisons.get(groupe, "pas de réponse lisible")
             continue
         if not offres and site != "MAIL":
             # une boite d'alertes vide est un jour sans alerte, pas une panne
