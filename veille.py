@@ -40,7 +40,7 @@ except Exception:          # Python trop ancien : on retombe sur l'UTC
     PARIS = timezone.utc
 from email.header import decode_header, make_header
 from email.message import EmailMessage
-from email.utils import parsedate_to_datetime
+from email.utils import formatdate, make_msgid, parsedate_to_datetime
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 import requests
@@ -123,7 +123,6 @@ EMPLOYEURS_KO = [
     "adecco", "manpower", "randstad", "proman", "synergie", "daher", "temporis",
     "portzamparc", "bnp paribas", "actual", "start people", "supplay", "crit",
     "iscod", "studi", "walt", "openclassrooms", "cesi", "cci formation",
-    "experis", "expectra", "page personnel", "michael page", "meteojob", "igefi",
 ]
 
 # Les autres employeurs de Nantes : leurs offres passent les memes filtres, en
@@ -132,6 +131,8 @@ AUTRE_EMPLOYEUR = "Autre employeur"
 # dans EMPLOYEURS_KO pour leur nom proche d'un groupe suivi, mais ce sont de
 # vrais employeurs : acceptes dans « A regarder »
 HOMONYMES = ["spie batignolles", "daher"]
+# agences et ecoles a ecarter de cette section, en plus d'EMPLOYEURS_KO
+EMPLOYEURS_KO_AUTRES = ["experis", "expectra", "page personnel", "michael page", "igefi"]
 # mots d'un nom d'employeur qui trahissent une ecole ou une agence
 MOTS_EMPLOYEUR_KO = {"cfa", "ecole", "ecoles", "formation", "formations", "campus", "school",
                      "academy", "institut", "greta", "interim", "recrutement", "recruitment"}
@@ -141,7 +142,7 @@ MOTS_EMPLOYEUR_KO = {"cfa", "ecole", "ecoles", "formation", "formations", "campu
 # cherche dans la description, comme pour une fiche sans employeur declare.
 EMPLOYEURS_GENERIQUES = ["stage", "alternance", "apprentissage", "alternant", "emploi",
                          "confidentiel", "entreprise confidentielle", "non communique",
-                         "non precise", "recrutement", "entreprise"]
+                         "non precise", "recrutement", "entreprise", "meteojob"]
 
 # --------------------------------------------------------------------------
 # Lieu : Nantes et sa proche peripherie uniquement
@@ -186,6 +187,12 @@ NIVEAU_KO = ["cap ", "bep ", "bac pro", "baccalaureat professionnel", "cqp",
              "cqpm", "bts", "but ", "b.u.t", "dut", "licence pro",
              "licence professionnelle", "bac+2", "bac + 2", "bac+3", "bac + 3",
              "bachelor", "niveau 5", "niveau 6", "titre professionnel", "mention complementaire"]
+
+# pour un autre employeur, ce qui prouve le niveau dans la description :
+# « vous assistez l'ingenieur » n'est pas un niveau demande
+NIVEAU_PROUVE = ["bac+4", "bac+5", "master", "mastere", "ecole d'ingenieur", "ecoles d'ingenieur",
+                 "ecole ingenieur", "diplome d'ingenieur", "formation d'ingenieur",
+                 "formation ingenieur", "cycle ingenieur", "eleve ingenieur", "niveau 7", "m1", "m2"]
 
 DOMAINES = {
     "technique": [
@@ -247,7 +254,8 @@ DOMAINE_KO = [
 DOMAINE_KO_AUTRES = [
     "it", "si", "crm", "erp", "web", "data", "ux", "ui", "digital", "informatique", "logiciel",
     "software", "cybersecurite", "devops", "cloud", "evenementiel", "bancaire", "banque",
-    "immobilier", "e-commerce", "tourisme", "pedagogique", "editorial", "social",
+    "immobilier", "e-commerce", "tourisme", "pedagogique", "editorial", "social", "seo",
+    "moa", "amoa", "salesforce", "systemes et reseaux", "reseaux et securite",
 ]
 
 METIERS_KO = [
@@ -422,13 +430,13 @@ FT_COMMUNE_NANTES = "44109"       # code INSEE
 FT_PAR_PAGE = 150                 # maximum autorise par requete
 
 NOMS_SITES = {"jobijoba": "Jobijoba", "hellowork": "HelloWork"}
-REFUS_MAX = 3                     # pages refusees de suite avant d'abandonner un site
+REFUS_MAX = 3                     # acces refuses de suite avant d'abandonner un site
 
 def texte_brut(valeur):
     """Texte sans balises, meme quand le HTML arrive echappe (&lt;p&gt;) une ou
     deux fois : certaines fiches d'employeur le publient ainsi, et le resume du
     mail montrait alors les balises en toutes lettres."""
-    t = valeur or ""
+    t = str(valeur or "")
     for _ in range(3):
         suivant = re.sub(r"<[^>]+>", " ", _html.unescape(t))
         if suivant == t:
@@ -449,6 +457,13 @@ def fiche_api(url, titre, employeurs, commune, date, contrat, description):
             "employeur": employeur, "employeur_declare": employeur,
             "commune": commune or "", "date": (date or "")[:10],
             "contrat": contrat or "", "description": texte[:6000], "texte": ""}
+
+ADRESSE_MAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+
+def publiable(texte):
+    """Le texte sans adresse mail ni caractere impossible a ecrire : le journal
+    et offres.json sont publics, et un emoji coupe en deux bloquait l'envoi."""
+    return ADRESSE_MAIL.sub("(adresse)", str(texte)).encode("utf-8", "ignore").decode("utf-8")
 
 def _ref_api(valeur):
     return re.sub(r"[^A-Za-z0-9_.:-]", "_", str(valeur))
@@ -475,10 +490,17 @@ def lire_lba(cle):
                 return None
             continue
         try:
-            return r.json()
-        except ValueError as e:
-            log("  La bonne alternance : reponse illisible (%s, %d octets, %s)"
-                % (r.headers.get("Content-Type"), len(r.content), str(e)[:80]))
+            donnees = r.json()
+        except ValueError:
+            # une page web a la place des offres : son titre dit souvent pourquoi
+            titre = re.search(r"<title[^>]*>(.*?)</title>", r.text, re.S | re.I)
+            log("  La bonne alternance : reponse illisible (%s, %d octets, titre : %s)"
+                % (r.headers.get("Content-Type"), len(r.content),
+                   texte_brut(titre.group(1))[:80] if titre else "aucun"))
+            continue
+        if isinstance(donnees, dict) and isinstance(donnees.get("jobs"), list):
+            return donnees
+        log("  La bonne alternance : reponse sans liste d'offres (%s)" % type(donnees).__name__)
     return None
 
 def offres_lba(cle):
@@ -487,7 +509,9 @@ def offres_lba(cle):
     if donnees is None:
         return None
     offres = []
-    for job in donnees.get("jobs") or []:
+    for job in donnees["jobs"]:
+        if not isinstance(job, dict):
+            continue
         ident = job.get("identifier") or {}
         ref = ident.get("id") or "%s:%s" % (ident.get("partner_label", ""),
                                              ident.get("partner_job_id", ""))
@@ -513,6 +537,7 @@ def offres_lba(cle):
             types if (fiable or contient_mot(texte, MOTS_ALTERNANCE)) else "",
             offre.get("description"))
         fiche["origine"] = "via %s" % (partenaire or "partenaire inconnu")
+        fiche["contrat_sur"] = fiable
         offres.append((_ref_api(ref), fiche))
     return offres
 
@@ -606,7 +631,7 @@ CONTEXTE_LIEN = 400               # caracteres de texte gardes apres chaque lien
 
 # un texte de lien qui n'est pas un intitule d'offre
 LIENS_TEXTE_KO = ["desabonn", "unsubscribe", "desinscri", "preference", "parametre",
-                  "settings", "gerer", "manage", "modifier", "confidentialite", "privacy",
+                  "settings", "gerer", "manage your", "manage my", "manage alert", "modifier", "confidentialite", "privacy",
                   "politique", "cookie", "mentions legales", "aide", "help", "contact",
                   "voir l'offre", "voir l offre", "voir toutes", "toutes les offres", "voir plus",
                   "see all", "view all", "postuler", "apply", "en savoir plus", "decouvrir",
@@ -636,7 +661,10 @@ def nettoyer_params(url):
     try:
         p = urlparse(url)
         garde = [(k, v) for k, v in parse_qsl(p.query, keep_blank_values=True)
-                 if not k.lower().startswith(("utm_", "sg_", "mc_", "pk_")) and k.lower() not in PARAMS_SUIVI]
+                 if not k.lower().startswith(("utm_", "sg_", "mc_", "pk_", "trk", "track"))
+                 and not k.lower().endswith(("token", "sig")) and k.lower() not in PARAMS_SUIVI]
+        if (p.hostname or "").lower().endswith("linkedin.com"):
+            garde = []               # l'offre est dans le chemin, le reste suit le lecteur
         return urlunparse(p._replace(query=urlencode(garde), fragment=""))
     except Exception:
         return url
@@ -707,7 +735,7 @@ def _lien_offre(url, titre):
     t = sans_accents(titre)
     if len(t) < 8 or len(t) > 160 or len(t.split()) < 2:
         return False
-    return not any(m in t for m in LIENS_TEXTE_KO)
+    return not contient_mot(t, LIENS_TEXTE_KO)
 
 def liens_du_mail(msg):
     """[(url, intitule, texte autour du lien)] pour chaque lien d'offre du mail."""
@@ -761,6 +789,7 @@ def fiche_alerte(url, titre, contexte, expediteur, date, texte_mail, sujet=""):
     fiche = fiche_api(url, titre, [], lieu, date, contrat, expediteur + " " + sujet + " " + contexte)
     domaine = expediteur.rsplit("@", 1)[-1].strip(" <>\"") if "@" in expediteur else "inconnu"
     fiche["origine"] = "de %s, sujet \"%s\"" % (domaine, sujet[:40])
+    fiche["missions"] = contexte     # l'expediteur et le sujet ne sont pas publies
     return fiche
 
 def offres_alertes(adresse, mot_de_passe, deja):
@@ -818,7 +847,9 @@ def offres_alertes(adresse, mot_de_passe, deja):
                 page = telecharger(url)
                 if page and "JobPosting" in page:
                     complete = analyser_fiche(page, url)
-                    if complete["titre"]:
+                    # titre_brut : la page n'a pas donne d'intitule d'offre, seulement
+                    # le titre de la page (« Afficher le poste » chez Suez) ; le mail dit mieux
+                    if complete["titre"] and not complete["titre_brut"]:
                         complete["commune"] = complete["commune"] or fiche["commune"]
                         complete["contrat"] = (complete["contrat"] + " " + fiche["contrat"]).strip()
                         complete["date"] = complete["date"] or date
@@ -834,7 +865,7 @@ def offres_alertes(adresse, mot_de_passe, deja):
 _journal = []
 
 def log(message):
-    ligne = "%s  %s" % (datetime.now().strftime("%d/%m %H:%M:%S"), message)
+    ligne = "%s  %s" % (datetime.now().strftime("%d/%m %H:%M:%S"), publiable(message))
     print(ligne, flush=True)
     _journal.append(ligne)
 
@@ -906,19 +937,29 @@ def autorise(url):
     except Exception:
         return True
 
+_refus = {}                       # site -> acces refuses de suite
+
+def site_de(url):
+    return (urlparse(url).hostname or "").lower()
+
 def telecharger(url):
+    affiche = url.split("?")[0]      # sans parametres : le journal est public
     if not autorise(url):
-        log("  robots.txt interdit : %s" % url)
+        log("  robots.txt interdit : %s" % affiche)
         return None
     try:
         r = requests.get(url, headers=ENTETES, timeout=TIMEOUT)
         time.sleep(DELAI_ENTRE_REQUETES)
+        if r.status_code in (401, 403, 429):
+            _refus[site_de(url)] = _refus.get(site_de(url), 0) + 1
+        else:
+            _refus.pop(site_de(url), None)
         if r.status_code == 200:
             return r.text
-        log("  code %s : %s" % (r.status_code, url))
+        log("  code %s : %s" % (r.status_code, affiche))
         return None
     except Exception as e:
-        log("  echec : %s (%s)" % (url, e))
+        log("  echec : %s (%s)" % (affiche, type(e).__name__))
         return None
 
 # --------------------------------------------------------------------------
@@ -1029,16 +1070,16 @@ def analyser_fiche(html, url):
         fiche["titre"] = (p.get("title") or "").strip()
         org = p.get("hiringOrganization") or {}
         if isinstance(org, dict):
-            fiche["employeur_declare"] = (org.get("name") or "").strip()
+            fiche["employeur_declare"] = texte_brut(org.get("name"))
         elif isinstance(org, str):
-            fiche["employeur_declare"] = org.strip()
+            fiche["employeur_declare"] = texte_brut(org)
         lieu = p.get("jobLocation")
         if isinstance(lieu, list) and lieu:
             lieu = lieu[0]
         if isinstance(lieu, dict):
             adr = lieu.get("address") or {}
             if isinstance(adr, dict):
-                fiche["commune"] = " ".join(str(adr.get(k, "")) for k in
+                fiche["commune"] = " ".join(str(adr.get(k) or "") for k in
                                             ("addressLocality", "postalCode", "addressRegion"))
         fiche["date"] = (p.get("datePosted") or "")[:10]
         emp = p.get("employmentType")
@@ -1053,6 +1094,9 @@ def analyser_fiche(html, url):
         if m:
             fiche["titre_brut"] = _html.unescape(re.sub(r"<[^>]+>", "", m.group(1)))
             fiche["titre"] = nettoyer_titre(m.group(1))
+            # HelloWork : « ... - Recrutement par KEON | HelloWork »
+            m = re.search(r"Recrutement par\s+([^|]+)", fiche["titre_brut"])
+            fiche["recruteur"] = m.group(1).strip() if m else ""
     else:
         fiche["titre"] = nettoyer_titre(fiche["titre"])
     if not fiche["date"]:
@@ -1094,10 +1138,35 @@ def trouver_groupe(fiche):
             return groupe
     return None
 
+def nom_employeur(fiche):
+    return fiche["employeur_declare"] or fiche.get("recruteur", "")
+
+def alternance_prouvee(fiche):
+    """Plus severe que MOTS_ALTERNANCE, pour les autres employeurs : « CDI,
+    premiere experience (stage ou alternance) » n'est pas une alternance."""
+    if contient_mot(fiche["titre"], MOTS_ALTERNANCE):
+        return True
+    if fiche.get("contrat_sur", True) and contient_mot(fiche["contrat"], MOTS_ALTERNANCE):
+        return True
+    t = sans_accents(fiche["description"] or fiche.get("texte", ""))
+    if contient_mot(t, ["cdi", "duree indeterminee"]):
+        return False
+    t = re.sub(r"stages?\s*(?:ou|et|/|,)\s*(?:en )?(?:alternances?|apprentissages?)"
+               r"|(?:alternances?|apprentissages?)\s*(?:ou|et|/|,)\s*(?:en )?stages?"
+               r"|experiences? (?:en|d')\s*(?:alternance|apprentissage)"
+               r"|(?:alternances?|apprentissages?) (?:compris|inclus)e?s?", " ", t)
+    return bool(contient_mot(t, MOTS_ALTERNANCE))
+
+def texte_de_niveau(texte):
+    """Le texte pret pour NIVEAU_OK et NIVEAU_KO : « Bac +5 » devient « bac+5 »,
+    et le but de « dans le but de » n'est pas un diplome."""
+    t = re.sub(r"bac\s*\+\s*(\d)", r"bac+\1", sans_accents(texte))
+    return re.sub(r"\b(?:dans le|a pour|avec pour|le) but\b", " ", t)
+
 def autre_employeur(fiche):
     """Vrai si un employeur hors des groupes suivis peut aller dans « A
     regarder » : ni agence, ni organisme de formation."""
-    nom = sans_accents(fiche["employeur_declare"])
+    nom = sans_accents(nom_employeur(fiche))
     if contient_mot(nom, HOMONYMES):
         return True
     if MOTS_EMPLOYEUR_KO & set(re.findall(r"[a-z0-9]+", nom)):
@@ -1106,7 +1175,7 @@ def autre_employeur(fiche):
     if not nom:
         base += " " + fiche.get("titre_brut", "") + " " + fiche["description"][:1500]
         base += " " + fiche.get("texte", "")[:800]
-    return not contient_mot(base, EMPLOYEURS_KO)
+    return not contient_mot(base, EMPLOYEURS_KO + EMPLOYEURS_KO_AUTRES)
 
 def verifier(fiche):
     """Renvoie (groupe, famille) si l'offre est retenue, sinon (None, motif).
@@ -1121,13 +1190,13 @@ def verifier(fiche):
     autre = not groupe
     if autre:
         if not autre_employeur(fiche):
-            return None, "employeur ecarte (%s)" % (fiche["employeur_declare"] or "inconnu")
+            return None, "employeur ecarte (%s)" % (nom_employeur(fiche) or "inconnu")
         groupe = AUTRE_EMPLOYEUR
 
     struct = sans_accents(fiche["contrat"])
     if "intern" in struct and "apprentice" not in struct:
         pass  # certains sites classent l'alternance en INTERN, on ne tranche pas la
-    if not contient_mot(tout, MOTS_ALTERNANCE):
+    if not contient_mot(tout, MOTS_ALTERNANCE) or (autre and not alternance_prouvee(fiche)):
         return None, "contrat non alternance"
     faux = contient_mot(titre, CONTRAT_KO)
     if faux:
@@ -1167,19 +1236,21 @@ def verifier(fiche):
             return None, "metier d'execution (%s)" % metier
 
     # Niveau : un refus dans le titre est sans appel, sinon on lit la fiche.
-    mauvais_titre = contient_mot(titre, NIVEAU_KO)
+    mauvais_titre = contient_mot(texte_de_niveau(titre), NIVEAU_KO)
     if mauvais_titre:
         return None, "niveau %s dans l'intitule" % mauvais_titre
-    texte_niveau = titre + " " + fiche["description"]
+    texte_niveau = texte_de_niveau(titre + " " + fiche["description"])
     bon = contient_mot(texte_niveau, NIVEAU_OK)
     mauvais = contient_mot(texte_niveau, NIVEAU_KO)
     if mauvais and not bon:
         return None, "niveau %s" % mauvais
-    # hors des groupes suivis, le niveau doit etre prouve : annonce dans le
-    # titre, ou dans la description sans aucun niveau inferieur a cote
-    if autre:
-        prouve = NIVEAU_OK + ["master"]
-        if not contient_mot(titre, prouve) and (mauvais or not contient_mot(texte_niveau, prouve)):
+    # hors des groupes suivis, le niveau doit etre ecrit noir sur blanc ; une
+    # fiche HelloWork n'a pas de description, seulement le texte de la page
+    if autre and not contient_mot(titre, ["ingenieur"]):
+        if not fiche["description"]:
+            texte_niveau = texte_de_niveau(titre + " " + fiche.get("texte", ""))
+        bon = contient_mot(texte_niveau, NIVEAU_PROUVE)
+        if not bon:
             return None, "niveau non prouve, autre employeur"
 
     support = contient_mot(titre, DOMAINE_KO + (DOMAINE_KO_AUTRES if autre else []))
@@ -1226,8 +1297,15 @@ def charger_etat():
             pass
     return {"vues": {}, "signatures": {}}
 
-def ecrire_etat(etat):
-    etat["dernier_passage"] = datetime.now(PARIS).strftime("%Y-%m-%d")
+def jour_du_recap(maintenant):
+    """Jour dont ce passage est le recap. Avant DEBUT_COLLECTE, c'est la veille :
+    un mail parti dans la nuit ne remplace pas le recap de 8h."""
+    if (maintenant.hour, maintenant.minute) < DEBUT_COLLECTE:
+        maintenant -= timedelta(days=1)
+    return maintenant.strftime("%Y-%m-%d")
+
+def ecrire_etat(etat, jour):
+    etat["dernier_passage"] = jour
     limite = (datetime.now(timezone.utc) - timedelta(days=60)).strftime("%Y-%m-%d")
     etat["signatures"] = {k: v for k, v in etat["signatures"].items() if v >= limite}
     # on garde les 1500 references les plus recentes
@@ -1261,9 +1339,14 @@ def ecrire_offres(donnees, nouvelles):
     with open(FICHIER_OFFRES, "w", encoding="utf-8") as f:
         json.dump(donnees, f, ensure_ascii=False, indent=1)
 
+def employeur_court(nom):
+    """« Climatherm / CLIMATHERM SAS » et « Climatherm » : meme employeur."""
+    nom = re.sub(r"[^a-z0-9]+", " ", sans_accents(nom.split(" / ")[0]))
+    return re.sub(r"\b(?:sa|sas|sasu|sarl|france|groupe)\b", " ", nom).strip()
+
 def signature(fiche, groupe):
     """Empreinte d'une offre, pour reperer la meme annonce arrivee deux fois."""
-    t = sans_accents(fiche["titre"])
+    t = re.sub(r"^offre (?:d'|d.emploi |emploi )", " ", sans_accents(fiche["titre"]))
     t = re.sub(r"\b(h/?f|f/?h|alternance|alternant|apprenti|apprentissage)\b", " ", t)
     # la reference entre parentheses et la commune ajoutees par certains
     # sites ne doivent pas distinguer deux copies de la meme annonce
@@ -1276,9 +1359,8 @@ def signature(fiche, groupe):
             break
     return (groupe + "|" + t[:40]).strip()
 
-OFFRE_RETIREE = ["offre n'est plus disponible", "offre n'est plus en ligne",
-                 "annonce n'est plus disponible", "annonce n'est plus en ligne",
-                 "offre a expire", "offre est expiree", "offre expiree", "offre pourvue"]
+OFFRE_RETIREE = re.compile(r"(?:offre|annonce)(?: d'emploi)? (?:n'est plus (?:disponible|en ligne|active)"
+                           r"|a expire|est expiree|expiree|a ete pourvue|est pourvue|pourvue)\b")
 
 def retiree(url):
     """Vrai si la page dit que l'offre n'est plus en ligne. Dans le doute
@@ -1292,8 +1374,10 @@ def retiree(url):
         return False
     if r.status_code in (404, 410):
         return True
-    texte = _texte_html(r.text)[:6000].replace("\u2019", "'")
-    return r.status_code == 200 and bool(contient_mot(texte, OFFRE_RETIREE))
+    if r.status_code != 200:
+        return False
+    page = re.sub(r"<(script|style)\b.*?</\1>", " ", r.text, flags=re.S | re.I)
+    return bool(OFFRE_RETIREE.search(sans_accents(texte_brut(page)[:6000].replace("\u2019", "'"))))
 
 def offres_a_rappeler(donnees):
     """Offres des groupes suivis signalees depuis moins de RAPPEL_JOURS."""
@@ -1359,12 +1443,12 @@ def pluriel(n, mot):
 
 def details(o):
     """Ligne « employeur, commune, publiee le..., niveau... » d'une offre."""
-    morceaux = [o["employeur"], re.sub(r" Pays de la Loire$", "", o["commune"])]
+    morceaux = [texte_brut(o["employeur"]), re.sub(r" Pays de la Loire$", "", o["commune"])]
     if jour_fr(o["publiee"]):
         morceaux.append("publiée le " + jour_fr(o["publiee"]))
     if o["niveau"] and o["niveau"] != "non precise":
-        morceaux.append("niveau " + o["niveau"].strip().replace("ingenieur", "ingénieur")
-                        .replace("ecole", "école").replace("diplome", "diplôme"))
+        niveau = o["niveau"].strip().replace("ingenieur", "ingénieur").replace("ecole", "école")
+        morceaux.append(("" if niveau.startswith("niveau") else "niveau ") + niveau.replace("diplome", "diplôme"))
     return ", ".join(str(m) for m in morceaux if m)
 
 def rediger(offres, rappels, stats, url_suivi, pannes, jour):
@@ -1407,6 +1491,8 @@ def rediger(offres, rappels, stats, url_suivi, pannes, jour):
     titre("Nouvelles offres")
     if nouvelles:
         liste(nouvelles, True)
+    elif pannes:
+        phrase("Rien de neuf dans les sources lues. En panne aujourd'hui : %s." % ", ".join(sorted(pannes)))
     else:
         phrase("Rien de neuf aujourd'hui chez tes %d employeurs." % len(EMPLOYEURS))
     if autres:
@@ -1436,12 +1522,19 @@ def rediger(offres, rappels, stats, url_suivi, pannes, jour):
         bilan.append(pluriel(len(nouvelles), "nouvelle offre"))
     if autres:
         bilan.append("%d à regarder" % len(autres))
-    objet = "Veille alternance du %s : %s" % (jour_fr(jour), ", ".join(bilan) or "rien de neuf")
+    if not bilan:
+        # HelloWork refuse souvent l'acces : l'objet n'en parle que si les deux
+        # grands sites sont muets, car « rien de neuf » serait alors faux
+        muets = all(nom in pannes for nom in NOMS_SITES.values())
+        bilan.append("sources principales en panne" if muets else "rien de neuf")
+    objet = "Veille alternance du %s : %s" % (jour_fr(jour), ", ".join(bilan))
     return objet, "\n".join(lignes), "".join(html)
 
 def envoyer(cfg, objet, texte, html, test):
-    """Vrai si le mail est parti. Trois essais, jamais apres un envoi accepte :
-    un seul mail par passage. Le journal est public : aucune adresse dedans."""
+    """Vrai si le mail est parti. On ne reessaie que si le serveur n'a surement
+    rien accepte : connexion ou identification en echec, ou refus explicite. Une
+    coupure pendant l'envoi compte comme un envoi : mieux vaut un recap manque
+    qu'un doublon, et ses offres reviennent le lendemain dans les rappels."""
     if test:
         log("--- MAIL (mode test, rien n'est envoye) ---")
         log("Objet : " + objet)
@@ -1454,24 +1547,30 @@ def envoyer(cfg, objet, texte, html, test):
     msg["Subject"] = objet
     msg["From"] = cfg["expediteur"]
     msg["To"] = cfg["destinataire"]
+    msg["Date"] = formatdate()
+    msg["Message-ID"] = make_msgid(domain="veille.local")
     msg.set_content(texte)
     msg.add_alternative("<html><body>%s</body></html>" % html, subtype="html")
     for essai in range(MAIL_ESSAIS):
         if essai:
             time.sleep(MAIL_PAUSE)
-        parti = False
+        commence = False
         try:
             with smtplib.SMTP_SSL(cfg["serveur"], cfg["port"], timeout=60) as s:
                 s.login(cfg["expediteur"], cfg["mot_de_passe"])
+                commence = True
                 s.send_message(msg)
-                parti = True
+                log("Mail envoye.")
+                return True
         except Exception as e:
             # le type seulement : le message d'erreur peut citer l'adresse
-            log("%s (%s)" % ("Fermeture SMTP en erreur apres l'envoi" if parti
-                             else "Envoi impossible", type(e).__name__))
-        if parti:
-            log("Mail envoye.")
-            return True
+            nom = type(e).__name__
+            refuse = isinstance(e, (smtplib.SMTPResponseException, smtplib.SMTPRecipientsRefused,
+                                    smtplib.SMTPNotSupportedError))
+            if commence and isinstance(e, OSError) and not refuse:
+                log("Coupure pendant ou apres l'envoi (%s) : mail considere comme parti." % nom)
+                return True
+            log("Envoi impossible (%s)" % nom)
     return False
 
 # --------------------------------------------------------------------------
@@ -1493,7 +1592,9 @@ def passage(test=False, attendre=False):
     etat = charger_etat()
     cfg = charger_config()
     deja = etat["vues"]
-    aujourdhui = datetime.now(PARIS).strftime("%Y-%m-%d")
+    # l'heure du debut fait foi : une collecte peut se finir apres minuit
+    debut = datetime.now(PARIS)
+    aujourdhui = debut.strftime("%Y-%m-%d")
 
     stats = {"ouvertes": 0, "reportees": 0, "pages": 0, "sources": {}}
 
@@ -1525,22 +1626,21 @@ def passage(test=False, attendre=False):
 
     log("Lecture des pages de liste")
     annonces_site = {}               # site -> annonces vues sur toutes ses pages
-    refus = {}                       # site -> pages refusees de suite
+    interrompus = set()              # sites qui refusent l'acces
     for src in SOURCES:
         if chrono.depasse():
             log("Budget atteint pendant la collecte.")
             break
         annonces_site.setdefault(src["site"], set())
-        if refus.get(src["site"], 0) >= REFUS_MAX:
-            continue                 # le site refuse la lecture : on n'insiste pas
-        html = telecharger(src["url"])
-        if html is None:
-            refus[src["site"]] = refus.get(src["site"], 0) + 1
-            if refus[src["site"]] == REFUS_MAX:
-                log("  %s : %d pages refusees de suite, les suivantes sont sautees"
-                    % (NOMS_SITES[src["site"]], REFUS_MAX))
+        if src["site"] in interrompus:
             continue
-        refus[src["site"]] = 0
+        html = telecharger(src["url"])
+        if _refus.get(site_de(src["url"]), 0) >= REFUS_MAX:
+            interrompus.add(src["site"])      # le site refuse : on n'insiste pas
+            log("  %s : %d acces refuses de suite, les pages suivantes sont sautees"
+                % (NOMS_SITES[src["site"]], REFUS_MAX))
+        if html is None:
+            continue
         if src["slug"] and page_generique(html, src["slug"]):
             log("  %-12s %-26s page inconnue de Jobijoba, ignoree" % (src["groupe"], src["slug"]))
             continue
@@ -1571,7 +1671,9 @@ def passage(test=False, attendre=False):
     # etait passe inapercu faute de ce controle
     for site, refs in annonces_site.items():
         stats["sources"][NOMS_SITES[site]] = len(refs)
-        if not refs:
+        if site in interrompus:
+            pannes[NOMS_SITES[site]] = "accès refusé par le site"
+        elif not refs:
             pannes[NOMS_SITES[site]] = "aucune annonce lue"
     for nom, raison in pannes.items():
         log("SOURCE EN PANNE : %s, %s" % (nom, raison))
@@ -1591,9 +1693,16 @@ def passage(test=False, attendre=False):
             telechargees += 1
             if html is None:
                 continue
-            fiche = analyser_fiche(html, url)
         stats["ouvertes"] += 1
-        g, famille_ou_motif = verifier(fiche)
+        try:
+            fiche = fiche or analyser_fiche(html, url)
+            fiche = {k: publiable(v) if isinstance(v, str) and k != "url" else v for k, v in fiche.items()}
+            g, famille_ou_motif = verifier(fiche)
+        except Exception as e:
+            # une annonce mal formee ne doit pas priver du recap
+            log("  fiche illisible [%s] %s (%s)" % (source, ref, type(e).__name__))
+            deja[cle] = {"le": aujourdhui, "motif": "fiche illisible"}
+            continue
         if not g:
             deja[cle] = {"le": aujourdhui, "motif": famille_ou_motif}
             tag, suite = trace_source(source, fiche)
@@ -1601,7 +1710,9 @@ def passage(test=False, attendre=False):
             continue
         # la meme offre publiee sur les deux sites : on ne la signale qu'une
         # fois, ni dans ce passage, ni dans les soixante jours qui suivent
-        sig = signature(fiche, sans_accents(fiche["employeur_declare"]) if g == AUTRE_EMPLOYEUR else g)
+        # un employeur inconnu n'a pas d'empreinte commune : sa reference en tient lieu
+        sig = signature(fiche, g if g != AUTRE_EMPLOYEUR
+                        else employeur_court(nom_employeur(fiche)) or ref)
         if sig in signatures or sig in etat["signatures"]:
             deja[cle] = {"le": aujourdhui, "motif": "doublon d'une offre deja signalee"}
             continue
@@ -1610,7 +1721,7 @@ def passage(test=False, attendre=False):
         offre = {
             "id": (source.lower() + "-" + ref.split("/")[-1]).lower(),
             "titre": fiche["titre"],
-            "employeur": fiche["employeur_declare"] or
+            "employeur": nom_employeur(fiche) or
                          ("Employeur non précisé" if g == AUTRE_EMPLOYEUR else g),
             "groupe": g,
             "commune": re.sub(r"\s+", " ", fiche["commune"]).strip(),
@@ -1618,7 +1729,7 @@ def passage(test=False, attendre=False):
             "niveau": fiche.get("niveau", "non precise"),
             "publiee": fiche["date"],
             "lien": url,
-            "missions": resume(fiche["description"]),
+            "missions": resume(fiche.get("missions", fiche["description"])),
             "source": "veille",
             "ajoutee": aujourdhui,
         }
@@ -1651,7 +1762,7 @@ def passage(test=False, attendre=False):
         sys.exit(1)
 
     if not test:
-        ecrire_etat(etat)
+        ecrire_etat(etat, jour_du_recap(debut))
         ecrire_offres(donnees, retenues)
         try:
             with open(FICHIER_LOG, "a", encoding="utf-8") as f:

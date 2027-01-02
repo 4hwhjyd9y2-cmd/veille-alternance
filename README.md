@@ -2,13 +2,15 @@
 
 Deux outils qui marchent ensemble, heberges sur ce depot :
 
-1. **une veille** : un script Python que GitHub Actions lance tous les jours
-   a 8h, heure de Paris, qui parcourt les offres d'alternance de dix-huit grands
-   employeurs a Nantes, filtre, et envoie un mail ;
+1. **une veille** : un script Python que GitHub Actions execute tous les matins.
+   Il parcourt les offres d'alternance de dix-huit grands employeurs a Nantes,
+   ajoute celles d'autres employeurs proches du profil, filtre, et envoie un
+   recap par mail a 8h, heure de Paris, meme sans nouveaute ;
 2. **un suivi de candidatures** : une page web publiee par GitHub Pages, ou
    les offres retenues arrivent toutes seules et ou l'on gere leurs statuts.
 
-Aucun serveur, aucun abonnement, aucune IA a l'execution. GitHub Actions est
+Aucun serveur, aucune IA dans le tri des offres : une tache planifiee Claude sert
+seulement d'horloge, parce que celle de GitHub est en retard. GitHub Actions est
 gratuit et sans limite de minutes pour un depot public ; un passage dure
 quelques minutes.
 
@@ -28,7 +30,7 @@ severite des filtres.
 | Contrat | alternance, apprentissage, professionnalisation |
 | Niveau | Bac+4 ou Bac+5 uniquement : cycle ingenieur, master |
 | Zone | Nantes et sa proche peripherie |
-| Employeurs | dix-huit grands employeurs, filiales comprises |
+| Employeurs | dix-huit grands employeurs, filiales comprises ; les autres employeurs de Nantes dans une section a part, « A regarder » |
 | Domaines | technique, performance energetique et EnR, conduite de projet et d'affaires, QSE |
 
 **Ce qu'il ne veut pas**, et qui a motive chaque exclusion : les niveaux BTS,
@@ -61,7 +63,10 @@ suite.
 ## 2. Architecture
 
 ```
-GitHub Actions (cron quotidien a 06:00 et 07:00 UTC, un seul passage a 8h de Paris)
+Tache planifiee Claude, 7h37 a Paris (crons GitHub en secours)
+        |
+        v
+GitHub Actions (un seul passage par jour)
         |
         v
     veille.py
@@ -72,8 +77,8 @@ GitHub Actions (cron quotidien a 06:00 et 07:00 UTC, un seul passage a 8h de Par
         |-- lit la boite des alertes mail, en lecture seule, si ses secrets existent
         |-- lit  chaque fiche jamais vue, et son bloc JSON-LD JobPosting
         |-- filtre : employeur, contrat, lieu, date, metier, niveau, domaine
-        |-- ecrit etat.json et offres.json
-        |-- envoie le mail (SMTP Gmail, mot de passe d'application)
+        |-- attend 8h et envoie le mail (SMTP Gmail, mot de passe d'application)
+        |-- ecrit etat.json et offres.json, seulement si le mail est parti
         v
   commit automatique de etat.json, offres.json et veille.log
         |
@@ -133,7 +138,16 @@ arrivent deja structurees : `fiche_api` en fait le meme dictionnaire
 qu'`analyser_fiche`, sans aucune page a ouvrir, et les memes filtres trient.
 Elles passent avant les fiches des sites, donc le plafond de fiches ne les
 touche pas. Sans secret, l'API est simplement sautee ; en cas d'erreur, le
-journal le dit et le passage continue avec les autres sources.
+journal le dit et le passage continue avec les autres sources. La bonne
+alternance est interrogee jusqu'a trois fois quand sa reponse est illisible.
+
+**La section « A regarder ».** Une offre d'un employeur hors des dix-huit
+groupes passe les memes filtres, avec des exigences de plus : le niveau Bac+4
+ou Bac+5 est ecrit (`NIVEAU_PROUVE`), l'alternance est bien le contrat propose
+(`alternance_prouvee`), le domaine est dans le titre, et l'employeur n'est ni
+une ecole ni une agence (`EMPLOYEURS_KO`, `EMPLOYEURS_KO_AUTRES`,
+`MOTS_EMPLOYEUR_KO`). `DOMAINE_KO_AUTRES` ecarte l'informatique et le digital. Ces offres portent le groupe
+`AUTRE_EMPLOYEUR` dans `offres.json` et une etiquette sur la page de suivi.
 
 **La boite des alertes.** Les alertes mail des sites carrieres des groupes,
 et celles de LinkedIn par transfert, arrivent a une adresse Gmail dediee.
@@ -153,12 +167,12 @@ de suivi, et la page est lue a cette adresse, robots.txt compris. Le journal et
 `offres.json` sont publics : ni l'adresse de la boite, ni son nom, ni un lien
 de suivi n'y figurent. Secrets `ALERTES_ADRESSE` et `ALERTES_MOT_DE_PASSE`.
 
-**Sources en panne.** Une source qui ne donne plus rien est signalee en tete
-du mail : Jobijoba ou HelloWork sans aucune annonce sur toutes leurs pages,
-une API sans reponse ou a zero annonce, une boite d'alertes injoignable (une
-boite sans alerte du jour n'est pas une panne). Une panne nouvelle fait
-partir le mail meme sans offre ; elle est rappelee au plus tous les sept
-jours (cle `pannes` d'`etat.json`) et sort de la liste une fois reparee.
+**Sources en panne.** Chaque mail finit par la liste des sources lues, avec leur
+nombre d'annonces, et de celles en panne : Jobijoba ou HelloWork sans aucune
+annonce sur toutes leurs pages, une API sans reponse ou a zero annonce, une
+boite d'alertes injoignable (une boite sans alerte du jour n'est pas une
+panne). Un site qui refuse l'acces trois fois de suite (401, 403, 429) n'est plus
+interroge pendant ce passage.
 
 **Le piege des noms inconnus.** Quand Jobijoba ne connait pas un nom
 d'entreprise, il ne renvoie pas une page vide : il renvoie toutes les
@@ -186,7 +200,7 @@ uniquement dans le navigateur.
 | `offres.json` | les offres retenues, ecrit par le script, lu par la page |
 | `etat.json` | les references deja traitees, avec la date et le motif de rejet |
 | `veille.log` | le journal cumulatif de tous les passages |
-| `test_filtres.py` | une trentaine de cas de test sur les filtres, a lancer en local |
+| `test_filtres.py` | les cas de test des filtres, de l'horaire et du mail, a lancer en local |
 | `config.exemple.ini` | modele de configuration, utile seulement hors GitHub |
 | `MISE-A-JOUR.md` | la procedure d'installation depuis une tablette |
 
@@ -265,52 +279,57 @@ L'ordre n'est pas anodin, chaque etape a ete placee apres un vrai faux positif.
 
 ### Horaire
 
-GitHub ne connait que l'heure UTC, alors que 8h a Paris tombe a 06:00 UTC
-l'ete et a 07:00 UTC l'hiver. Le workflow se declenche donc tous les jours
-aux deux heures, et `heure_de_passer()` choisit : le passage a lieu si l'heure
-de Paris a atteint `HEURE_PASSAGE` et qu'aucun passage n'a encore eu lieu ce
-jour-la, d'apres la cle `dernier_passage` de `etat.json`. L'ete, 06:00 UTC passe
-et 07:00 UTC voit que c'est fait ; l'hiver, 06:00 UTC attend et 07:00 UTC passe.
-Rien a modifier aux changements d'heure, et un retard de GitHub ne fait pas
-sauter de jour. Un lancement manuel ignore cette regle.
-
-En pratique, GitHub execute ses crons avec 6 a 20 heures de retard. Pour un
-passage a 8h pile, une tache du planificateur Windows, sur le PC de Marin,
-lance chaque matin a 8h le workflow a la demande, ce que GitHub execute en
-quelques secondes :
+GitHub execute ses crons avec des heures de retard, mais demarre un lancement a
+la demande en quelques secondes. Une tache planifiee Claude, chaque jour a 7h37
+heure de Paris, lance donc le workflow a la demande :
 
 ```
-gh workflow run veille.yml -R 4hwhjyd9y2-cmd/veille-alternance -f planifie=true
+gh api -X POST repos/4hwhjyd9y2-cmd/veille-alternance/actions/workflows/veille.yml/dispatches -f ref=main -f 'inputs[planifie]=true'
 ```
 
-Avec `planifie=true`, `mode_lancement` traite ce lancement comme un cron : un
-seul passage par jour et pas de mail force. Si le PC est eteint a 8h, la tache
-part a son demarrage, et les crons GitHub restent en secours. Si un jour entier
-est saute, le passage suivant rattrape tout de suite, quelle que soit l'heure.
+Le script collecte, puis `secondes_avant_envoi` lui fait attendre 8h pour
+envoyer le mail. La tache relance a 8h37 dans tous les cas : si le premier
+passage a reussi, `heure_de_passer` refuse le second, d'apres la cle
+`dernier_passage` de `etat.json`. C'est pourquoi l'etape finale du workflow
+essaie cinq fois de pousser cet etat : sans lui, un second mail partirait.
+
+Les deux crons du workflow (06:17 et 07:17 UTC, soit 8h17 a Paris l'ete puis
+l'hiver) restent en secours : le jour ou la tache Claude ne part pas, le recap
+arrive en retard, mais il arrive. Un cron de la veille execute en pleine nuit
+n'envoie rien, sauf si deux jours entiers ont ete manques. Un mail parti avant
+`DEBUT_COLLECTE` compte pour la veille (`jour_du_recap`) : celui de 8h part quand
+meme.
+
+Un lancement a la main, bouton **Run workflow**, passe toujours et envoie son
+mail tout de suite. Avec la case `essai`, le mail est seulement affiche dans le
+journal : rien n'est envoye ni enregistre.
 
 ### Envoi du mail
 
-Trois cas :
+Un mail par passage, meme sans nouveaute :
 
-- **des offres** : mail detaille, regroupe par famille, avec le lien vers la
-  page de suivi et un bloc « Collecte » qui donne, groupe par groupe, le nombre
-  d'annonces vues, examinees et retenues ;
-- **rien de neuf** : mail seulement si le dernier date de plus de sept jours,
-  pour ne pas polluer. Le journal ecrit alors pourquoi il se tait ;
-- **aucune page lue** : mail « sources injoignables », different de « rien de
-  neuf », parce qu'une panne ne doit jamais ressembler a un resultat.
+- **Nouvelles offres** chez les dix-huit employeurs, ou « Rien de neuf » ;
+- **A regarder, chez d'autres employeurs** : dix offres au plus, le reste est
+  dans la page de suivi ;
+- **Deja signalees** : les offres des dix-huit signalees depuis moins de trente
+  jours, sauf celles dont la page dit qu'elles sont retirees (`retiree`) ;
+- **Sources** : annonces lues par source, et sources en panne.
 
-**Un lancement a la main force l'envoi.** Le script detecte
-`GITHUB_EVENT_NAME=workflow_dispatch`, ou l'option `--force-mail`.
+Si aucune source ne repond, l'objet devient « sources injoignables » : une panne
+ne doit jamais ressembler a un resultat.
+
+L'envoi est tente trois fois, seulement quand le serveur n'a surement rien
+accepte. S'il echoue, rien n'est enregistre, le passage finit en rouge, et le
+suivant reprend les memes offres. Une coupure pendant l'envoi compte comme un
+envoi, pour ne jamais creer de doublon.
 
 ### Options en ligne de commande
 
 ```
-python veille.py                passage normal
+python veille.py                passage complet, le mail part tout de suite
 python veille.py --test         aucun mail envoye, le mail est affiche
-python veille.py --force-mail   envoie meme s'il n'y a rien de neuf
 python veille.py --reset        oublie toutes les annonces deja vues
-python test_filtres.py          rejoue la trentaine de cas de test
+python test_filtres.py          rejoue les cas de test
 ```
 
 ---
@@ -378,7 +397,7 @@ erreurs.
 | Une page filiale renvoyait 1376 offres de vendeur | Jobijoba remplace un nom inconnu par la liste generique du departement | `page_generique` ignore ces pages |
 | Equans, Veolia et les marques VINCI Energies largement absents | une seule source, Jobijoba, qui relaie mal ces employeurs | HelloWork en second site |
 | La meme offre signalee deux fois, une fois par site | identifiant different sur chaque site | empreinte gardee soixante jours |
-| Lancement manuel sans reponse | la regle des sept jours s'appliquait aussi aux lancements manuels | un lancement manuel force l'envoi |
+| Lancement manuel sans reponse | la regle des sept jours s'appliquait aussi aux lancements manuels | un mail a chaque passage, la regle a disparu |
 | Un mail au HTML casse suivi d'un correctif | le HTML etait place dans le corps texte | deux versions distinctes, `set_content` en texte et `add_alternative` en HTML |
 | HelloWork entierement « interdit par robots.txt » | `rp.read()` lit robots.txt avec l'agent Python-urllib, que HelloWork refuse (403), et robotparser conclut alors que tout est interdit | `autorise` lit robots.txt avec nos propres entetes, puis l'analyse |
 | « Appui a la gestion des contrats d'alternance » Enedis retenu | fonction support RH non reconnue | « gestion des contrats », « appui a la gestion », « gestion administrative » dans `DOMAINE_KO` |
@@ -395,7 +414,15 @@ erreurs.
 | Lien de suivi SendGrid publie dans `offres.json` | le lien du mail est une redirection propre a la boite | `resoudre_lien` suit la redirection ; si elle echoue, offre ecartee (« lien de suivi non resolu ») ; `nettoyer_params` retire utm_*, email, token et autres parametres de suivi |
 | Nom de la boite d'alertes lisible dans le journal public | le sujet des mails, trace dans le journal, le contenait | le sujet est nettoye avant d'etre garde |
 | « Responsable Automatisation » Idex (un CDI) retenu via La bonne alternance | l'API ne connait que deux types de contrat, Apprentissage et Professionnalisation, et les donne aussi aux offres importees de partenaires ; le script ajoutait en plus « apprentissage » d'office | le type n'est cru que pour les offres deposees sur La bonne alternance (`LBA_PARTENAIRES_FIABLES`) ; sinon le texte doit parler d'alternance. Le partenaire est note dans le journal (« via ... ») |
-| Aucun passage les 1er et 2 decembre 2026 | les deux declenchements GitHub sont partis le lendemain a 3h et 5h de Paris, avant 8h | `heure_de_passer` rattrape tout de suite si le dernier passage date d'avant-hier ou plus |
+| Aucun passage les 1er et 2 decembre 2026 | les deux declenchements GitHub sont partis le lendemain a 3h et 5h de Paris, avant 8h | le passage est lance par la tache Claude ; un cron de nuit ne rattrape qu'apres deux jours entiers manques, pour ne pas prendre la place du recap de 8h |
+| Recap recu l'apres-midi ou le soir au lieu de 8h | GitHub execute ses crons avec des heures de retard (premier depart a 15h48 en mediane fin 2026) | lancement a la demande a 7h37, et attente de 8h dans le script |
+| Un passage reste en file pouvait envoyer un second mail | il travaillait sur la version du depot au moment du declenchement, donc sans l'etat ecrit par le passage precedent | `ref` dans l'etape checkout de `veille.yml` |
+| La bonne alternance « en panne » quatre fois fin decembre 2026 | reponse illisible avec un code 200 | `lire_lba` reessaie et journalise le type de contenu recu |
+| Adresse mail en clair dans le journal public | `envoyer` l'ecrivait a chaque envoi | « Mail envoye. », et seulement le type des erreurs SMTP |
+| Alertes Suez toutes ecartees, sous le titre « Afficher le poste » | le titre de la page remplacait l'intitule donne par le mail | le mail fait foi quand la page n'a pas d'intitule structure |
+| Alertes « electricite » et « management » perdues sans trace | « ici » et « manage », cherches n'importe ou dans l'intitule, ecartaient ces mots | `contient_mot` dans `_lien_offre` |
+| « dans le but de » pris pour un BUT, « Bac +5 » non reconnu | mots compares sans tenir compte de la tournure ni des espaces | `texte_de_niveau` |
+| Alternances d'ingenieur ecartees pour leur seul employeur (methanisation a Bouguenais, charge d'affaires energie a Nantes) | les dix-huit groupes etaient le seul perimetre | section « A regarder » |
 | Impossible de savoir d'ou venait une offre ecartee | le journal ne nommait pas la source | `[SOURCE]` sur chaque ligne, et pour une alerte l'expediteur, le sujet et le lien sans parametres |
 
 ---
@@ -416,8 +443,8 @@ fichier dans le depot, icone crayon, modifier, **Commit changes**.
 | Rouvrir les fonctions support | vider `DOMAINE_KO` |
 | Remonter des annonces plus anciennes | augmenter `AGE_MAX_JOURS` |
 | Accepter les offres sans date | dans `verifier`, retirer le rejet `date introuvable` |
-| Changer l'heure du passage | `HEURE_PASSAGE` dans `veille.py`, en heure de Paris, et les deux lignes `cron` de `veille.yml` qui doivent l'encadrer en UTC (heure moins 2 et heure moins 1) |
-| Revenir a un jour sur deux | remplacer `* * *` par `*/2 * *` dans les deux lignes `cron` |
+| Changer l'heure du mail | `HEURE_ENVOI` et `DEBUT_COLLECTE` dans `veille.py`, en heure de Paris, l'heure de la tache Claude, et les deux lignes `cron` de secours de `veille.yml`, en UTC |
+| Supprimer la section « A regarder » | dans `verifier`, rejeter l'offre quand `groupe` est vide |
 | Changer l'adresse du mail | les secrets du depot, pas le code |
 
 **Apres toute modification des filtres, lancer `python test_filtres.py`.** Les
@@ -467,7 +494,7 @@ chaque annonce retenue, et chaque annonce ecartee avec son motif en clair.
 | Coche rouge | l'erreur est en rouge dans l'etape qui a echoue |
 | Echec au commit final | permissions du workflow en lecture seule |
 | `Configuration mail incomplete` | un secret manque ou est mal nomme |
-| `Envoi impossible` avec erreur d'authentification | le secret contient le mot de passe Gmail au lieu du mot de passe d'application |
+| `Envoi impossible (SMTPAuthenticationError)` et coche rouge | le secret contient le mot de passe Gmail au lieu du mot de passe d'application ; rien n'est enregistre, le passage suivant reprend les memes offres |
 | Mail « sources injoignables » | aucune page n'a repondu, souvent passager ; si cela dure, les URLs du site ont change |
 | Un groupe remonte toujours zero | sa page de liste a change de nom, corriger son slug dans `SLUGS` |
 | « page inconnue de Jobijoba, ignoree » dans le journal | normal pour les filiales que Jobijoba ne repertorie pas ; si c'est la page principale d'un groupe, son slug est faux |

@@ -395,7 +395,10 @@ print("%-4s %d offres lues, puis %d apres memorisation (attendu 2 puis 1)" % (
 
 # --- sources en panne ------------------------------------------------------
 print("\nSources en panne :")
-_, texte_p, html_p = veille.rediger([], [], STATS, "", {"HelloWork": "aucune annonce lue"}, "2027-01-04")
+objet_p, _, _ = veille.rediger([], [], STATS, "", dict.fromkeys(veille.NOMS_SITES.values(), "aucune annonce lue"), "2027-01-04")
+print("%-4s deux grands sites muets -> %s" % ("OK" if objet_p.endswith(": sources principales en panne") else "RATE", objet_p))
+objet_p, texte_p, html_p = veille.rediger([], [], STATS, "", {"HelloWork": "aucune annonce lue"}, "2027-01-04")
+print("%-4s un seul site en panne -> %s" % ("OK" if objet_p.endswith(": rien de neuf") and "En panne aujourd'hui : HelloWork" in texte_p else "RATE", objet_p))
 print("%-4s panne citee dans les sources" % (
       "OK" if "En panne : HelloWork (aucune annonce lue)" in texte_p and "HelloWork" in html_p else "RATE"))
 
@@ -633,6 +636,19 @@ for nom, instant, dernier, attendu in CAS_RATTRAPAGE:
     ok, motif = veille.heure_de_passer({"dernier_passage": dernier}, instant)
     print("%-4s %-36s -> %s" % ("OK" if ok == attendu else "RATE", nom, "passe" if ok else "attend : " + motif))
 
+print("\nJour du recap enregistre :")
+for nom, instant, attendu in [("passage de 7h37",                  utc((4, 1), 6, 37),  "2026-01-04"),
+                              ("parti a 23h55, fini apres minuit", utc((4, 1), 22, 55), "2026-01-04"),
+                              ("a la main a 0h30",                 utc((3, 1), 23, 30), "2026-01-03")]:
+    j = veille.jour_du_recap(instant.astimezone(veille.PARIS))
+    print("%-4s %-34s -> %s" % ("OK" if j == attendu else "RATE", nom, j))
+
+print("\nIntitules des alertes :")
+for t, attendu in [("Ingénieur électricité en alternance", True), ("Alternance ingénieur management de projet", True),
+                   ("Cliquez ici pour voir", False), ("Gérer mes alertes", False), ("Manage your alerts", False)]:
+    r = veille._lien_offre("https://x.test/job/1", t)
+    print("%-4s %-42s -> %s" % ("OK" if r == attendu else "RATE", t, r))
+
 # --- recap quotidien de 8h -------------------------------------------------
 print("\nMode de lancement :")
 CAS_MODE = [
@@ -671,8 +687,14 @@ CAS_AUTRES = [
     (False, None, fiche("Alternance Charge d'affaires energie", "Campus Energie", "Nantes", ECOLE)),
     (False, None, fiche("Ingenieur de Production F/H en alternance", "EXPERIS FRANCE", "Nantes", ECOLE)),
     (False, None, fiche("Alternance Charge d'affaires CVC", "Climatherm", "Nantes", "Preparation d'un BTS.")),
+    (True,  "projet", fiche("Alternance Charge d'affaires CVC", "Climatherm", "Nantes", "De Bac +3 a Bac +5.")),
     (False, None, fiche("Alternance Charge d'affaires CVC", "Climatherm", "Nantes",
-                        "BTS a ecole d'ingenieur, tous les profils.")),
+                        "De formation Bac +2, vous assistez l'ingenieur.")),
+    (False, None, fiche("Alternance Ingenieur Systemes et Reseaux", "Ouest Conseil", "Nantes", ECOLE)),
+    (False, None, fiche("Ingenieur d'affaires CVC H/F", "Climatherm", "Nantes", contrat="",
+                        description="Diplome d'ingenieur, premiere experience (stage ou alternance) reussie.")),
+    (True,  "projet", fiche("Ingenieur d'affaires CVC H/F", "Climatherm", "Nantes", contrat="",
+                            description="Contrat en alternance de 12 mois, diplome d'ingenieur.")),
     (False, None, fiche("Alternance Charge de missions", "Climatherm", "Nantes", "Bac+5, suivi de la maintenance.")),
     (False, None, fiche("Alternance ingenieur energie", "KEON", "Saint-Nazaire", ECOLE)),
     (False, None, fiche("Ingenieur energie H/F", "KEON", "Nantes", "Bac+5, CDI.", contrat="CDI")),
@@ -682,6 +704,25 @@ for attendu, famille, f in CAS_AUTRES:
     juste = g == veille.AUTRE_EMPLOYEUR and r == famille if attendu else g is None
     print("%-4s %-46s -> %s" % ("OK" if juste else "RATE", f["titre"][:46],
           ("retenue %s/%s" % (g, r)) if g else "ecartee : " + str(r)))
+
+for titre, desc, attendu in [("Alternance Ingenieur d'affaires SPIE Facilities H/F", ECOLE, "SPIE"),
+                             ("Alternance ingenieur maintenance", "SPIE Facilities recrute. " + ECOLE, "SPIE")]:
+    g, _ = veille.verifier(fiche(titre, "Meteojob", "Nantes", desc))
+    print("%-4s relais Meteojob, employeur lu dans l'annonce -> %s" % ("OK" if g == attendu else "RATE", g))
+g, r = veille.verifier(fiche("Alternance ingenieur maintenance", "SPIE", "Nantes", "Dans le but de suivre les sites."))
+print("%-4s « dans le but de » n'est pas un BUT -> %s" % ("OK" if g == "SPIE" else "RATE", r))
+def page_hw(titre, corps):
+    return veille.analyser_fiche("<html><head><title>%s | HelloWork</title></head><body>Publiee il y a 2 jours. %s</body></html>"
+                                 % (titre, corps), "https://x.test/hw")
+f = page_hw("Offre d'Alternance Ingenieur Etudes Methanisation Bouguenais (44) - Recrutement par KEON", "Alternance Bac +5")
+g, r = veille.verifier(f)
+print("%-4s fiche HelloWork : recruteur et niveau lus -> %s/%s, %s" % (
+      "OK" if (g, r) == (veille.AUTRE_EMPLOYEUR, "energie") and veille.nom_employeur(f) == "KEON" else "RATE", g, r, veille.nom_employeur(f)))
+g, r = veille.verifier(page_hw("Offre Emploi Alternance Chef de Projet Energie Nantes (44) - Recrutement par Campus Academy", "Alternance Bac +5"))
+print("%-4s fiche HelloWork d'une ecole -> %s" % ("OK" if g is None else "RATE", r))
+cours = [veille.signature({"titre": t}, veille.employeur_court(n)) for t, n in
+         [("Offre d'Alternance Ingenieur Etudes Methanisation", "KEON"), ("Ingenieur Etudes Methanisation H/F", "Keon / KEON SAS")]]
+print("%-4s meme offre sur deux sites -> %s" % ("OK" if cours[0] == cours[1] else "RATE", cours))
 
 print("\nRecap :")
 def offre(id_, groupe, titre, publiee="2027-01-03"):
@@ -713,7 +754,7 @@ DONNEES = {"offres": [dict(offre("recente", "SPIE", "x"), ajoutee=il_y_a(10)), d
 class Page:
     def __init__(self, code, texte): self.status_code, self.text = code, texte
 PAGES_RAPPEL = {"recente": Page(200, "<p>Ingenieur</p>"), "retiree": Page(404, ""), "refusee": Page(403, ""),
-                "expiree": Page(200, "<p>Cette offre n\u2019est plus disponible</p>")}
+                "expiree": Page(200, "<p>Cette offre d&#039;emploi n&rsquo;est plus disponible</p>")}
 vrai_get, vrai_delai, vrai_autorise = veille.requests.get, veille.DELAI_ENTRE_REQUETES, veille.autorise
 veille.requests.get, veille.DELAI_ENTRE_REQUETES = (lambda u, **k: PAGES_RAPPEL[u.split("/")[-1]]), 0
 veille.autorise = lambda u: True
@@ -726,8 +767,9 @@ print("%-4s recentes et pas retirees -> %s" % ("OK" if gardees == ["recente", "r
 print("\nEnvoi du mail :")
 CFG = {"expediteur": "moi@exemple.test", "destinataire": "moi@exemple.test", "mot_de_passe": "x", "serveur": "s", "port": 465}
 class FauxSMTP:
-    """echecs : nombre de connexions refusees ; quitte_mal : erreur apres l'envoi."""
-    echecs, quitte_mal, envoyes = 0, False, 0
+    """echecs : connexions refusees ; quitte_mal : erreur apres l'envoi ;
+    pendant : erreur levee par send_message, mail recu ou non."""
+    echecs, quitte_mal, envoyes, pendant = 0, False, 0, None
     def __init__(self, *a, **k): pass
     def __enter__(self):
         if FauxSMTP.echecs:
@@ -738,7 +780,10 @@ class FauxSMTP:
         if FauxSMTP.quitte_mal:
             raise OSError("coupure")
     def login(self, *a): pass
-    def send_message(self, m): FauxSMTP.envoyes += 1
+    def send_message(self, m):
+        FauxSMTP.envoyes += 1
+        if FauxSMTP.pendant:
+            raise FauxSMTP.pendant
 vrai_smtp, vraie_pause = veille.smtplib.SMTP_SSL, veille.MAIL_PAUSE
 veille.smtplib.SMTP_SSL, veille.MAIL_PAUSE = FauxSMTP, 0
 try:
@@ -747,13 +792,18 @@ try:
         FauxSMTP.echecs, FauxSMTP.quitte_mal, FauxSMTP.envoyes = echecs, quitte_mal, 0
         r = (veille.envoyer(CFG, "objet", "texte", "html", False), FauxSMTP.envoyes)
         print("%-4s %-24s -> parti=%s, %d mail" % (("OK" if r == attendu else "RATE", nom) + r))
+    for nom, erreur, attendu in [("coupure pendant l'envoi", veille.smtplib.SMTPServerDisconnected("x"), (True, 1)),
+                                 ("refus explicite", veille.smtplib.SMTPDataError(550, b"non"), (False, 3))]:
+        FauxSMTP.echecs, FauxSMTP.quitte_mal, FauxSMTP.envoyes, FauxSMTP.pendant = 0, False, 0, erreur
+        r = (veille.envoyer(CFG, "objet", "texte", "html", False), FauxSMTP.envoyes)
+        print("%-4s %-24s -> parti=%s, %d essai" % (("OK" if r == attendu else "RATE", nom) + r))
 finally:
     veille.smtplib.SMTP_SSL, veille.MAIL_PAUSE = vrai_smtp, vraie_pause
 print("%-4s aucune adresse dans le journal" % ("OK" if "@" not in "".join(veille._journal) else "RATE"))
 
 print("\nLa bonne alternance, reponse illisible :")
 class Illisible:
-    status_code, headers, content = 200, {"Content-Type": "text/html"}, b"<html>"
+    status_code, headers, content, text = 200, {"Content-Type": "text/html"}, b"<html>", "<title>Maintenance</title>"
     def json(self): raise ValueError("Expecting value")
 suite = []
 vrai_get, vrais_delais = veille.requests.get, (veille.DELAI_ENTRE_REQUETES, veille.LBA_PAUSE)
@@ -762,11 +812,40 @@ veille.requests.get = lambda url, **kw: suite.pop(0)
 try:
     suite[:] = [Illisible(), Reponse(200, LBA)]
     r1 = veille.offres_lba("cle")
-    suite[:] = [Illisible(), Illisible(), Illisible()]
+    suite[:] = [Illisible(), Reponse(200, None), Reponse(200, [])]
     r2 = veille.offres_lba("cle")
+    suite[:] = [Reponse(200, {"jobs": [None] + LBA["jobs"]})]
+    r3 = veille.offres_lba("cle")
 finally:
     veille.requests.get, (veille.DELAI_ENTRE_REQUETES, veille.LBA_PAUSE) = vrai_get, vrais_delais
 print("%-4s deuxieme essai lu, puis panne apres trois echecs" % ("OK" if r1 and len(r1) == 2 and r2 is None else "RATE"))
+print("%-4s une entree vide ne fait pas perdre les autres" % ("OK" if r3 and len(r3) == 2 else "RATE"))
+
+print("\nConfidentialite :")
+p = veille.nettoyer_params("https://www.linkedin.com/comm/jobs/view/4100?trackingId=a&midToken=b&otpToken=c")
+print("%-4s lien LinkedIn sans jeton -> %s" % ("OK" if p == "https://www.linkedin.com/comm/jobs/view/4100" else "RATE", p))
+p = veille.nettoyer_params("https://x.test/job?id=5&midSig=b&userToken=c")
+print("%-4s jetons retires, id garde -> %s" % ("OK" if p == "https://x.test/job?id=5" else "RATE", p))
+p = veille.publiable("envoye a prenom.nom+x@exemple.test \ud83d fin")
+print("%-4s adresse et demi-emoji retires -> %r" % ("OK" if p == "envoye a (adresse)  fin" else "RATE", p))
+f = veille.fiche_alerte("https://x.test/9", "Alternant ingenieur CVC", "SPIE, Nantes", "Prenom Nom <prenom@exemple.test>",
+                        date_mail, "alternance", "Tr : alerte")
+print("%-4s expediteur absent du resume publie -> %r" % ("OK" if f["missions"] == "SPIE, Nantes" else "RATE", f["missions"]))
+
+print("\nSite qui refuse l'acces :")
+vrai_get, vrai_delai, vrai_autorise = veille.requests.get, veille.DELAI_ENTRE_REQUETES, veille.autorise
+veille.DELAI_ENTRE_REQUETES, veille.autorise = 0, lambda u: True
+CODES = iter([403, 403, 404, 403, 403, 403])
+veille.requests.get = lambda u, **k: Page(next(CODES), "")
+try:
+    compte = []
+    for _ in range(6):
+        veille.telecharger("https://refus.test/a?jeton=1")
+        compte.append(veille._refus.get("refus.test", 0))
+finally:
+    veille.requests.get, veille.DELAI_ENTRE_REQUETES, veille.autorise = vrai_get, vrai_delai, vrai_autorise
+print("%-4s seuls les refus de suite comptent -> %s" % ("OK" if compte == [1, 2, 0, 1, 2, 3] else "RATE", compte))
+print("%-4s parametres absents du journal" % ("OK" if "jeton=1" not in "".join(veille._journal) else "RATE"))
 
 print("\nPassage complet simule :")
 import tempfile
@@ -783,7 +862,9 @@ def passage_simule(envoi_reussi):
                             "LBA|v": {"le": "2026-12-27", "motif": "commune hors Nantes"}}}, f)
     fk = fiche("Alternance Ingenieur Etudes Methanisation", "KEON", "Bouguenais", ECOLE)
     fs = fiche("Alternance Ingenieur d'affaires HTB", "SPIE", "Nantes", ECOLE)
-    veille.sources_api = lambda deja: [("La bonne alternance", "LBA", [("k", fk), ("s", fs), ("v", fs)]), ("France Travail", "FT", None)]
+    casse = dict(fs, titre=None)     # une fiche mal formee ne doit pas bloquer le recap
+    veille.sources_api = lambda deja: [("La bonne alternance", "LBA", [("x", casse), ("k", fk), ("s", fs), ("v", fs)]),
+                                       ("France Travail", "FT", None)]
     veille.SOURCES, veille.retiree = [], lambda u: False
     veille.envoyer = lambda cfg, objet, texte, html, test: objets.append(objet) or envoi_reussi
     try:

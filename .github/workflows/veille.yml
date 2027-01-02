@@ -26,7 +26,8 @@ permissions:
   contents: write           # necessaire pour reecrire etat.json et offres.json
 
 concurrency:
-  group: veille
+  # un essai n'ecrit rien : il ne doit ni attendre le vrai passage, ni l'annuler
+  group: ${{ inputs.essai && format('essai-{0}', github.run_id) || 'veille' }}
   cancel-in-progress: false
 
 jobs:
@@ -76,6 +77,15 @@ jobs:
             echo "Rien de nouveau a enregistrer."
           else
             git commit -m "Passage du $(date -u '+%d/%m/%Y %H:%M UTC')"
-            git pull --rebase --autostash || true
-            git push
+            # le mail est deja parti : sans cet etat, la relance de 8h37 en
+            # enverrait un second. En cas de conflit, le passage l'emporte.
+            for essai in 1 2 3 4 5; do
+              if git pull --rebase --autostash -X theirs && git push; then
+                exit 0
+              fi
+              git rebase --abort 2>/dev/null || true
+              sleep $((essai * 10))
+            done
+            echo "Etat non enregistre apres cinq essais."
+            exit 1
           fi

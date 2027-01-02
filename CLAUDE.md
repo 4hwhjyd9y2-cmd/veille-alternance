@@ -5,12 +5,16 @@
 Veille d'offres d'alternance ingenieur a Nantes pour Marin, eleve ingenieur au
 Cnam. Deux pieces, sans serveur ni IA a l'execution :
 
-- `veille.py` : lance chaque jour a 8h, heure de Paris, par GitHub Actions
-  (`.github/workflows/veille.yml`, crons 06:00 et 07:00 UTC, `heure_de_passer()`
-  choisit). Il lit les pages de liste Jobijoba et HelloWork des dix-huit
+- `veille.py` : execute chaque jour par GitHub Actions
+  (`.github/workflows/veille.yml`). Une tache planifiee Claude lance le workflow
+  a la demande a 7h37, heure de Paris, et le script attend 8h pour envoyer le
+  recap, meme sans nouveaute ; les crons GitHub, tres en retard, ne sont que des
+  secours (`heure_de_passer()`, `secondes_avant_envoi()`). Il lit les pages de liste Jobijoba et HelloWork des dix-huit
   employeurs suivis et de leurs filiales, ouvre chaque fiche jamais vue, lit son bloc
   JSON-LD `JobPosting`, filtre (employeur, contrat, lieu, date, metier, niveau,
-  domaine), ecrit `etat.json` et `offres.json`, puis envoie un mail via SMTP Gmail.
+  domaine), envoie un mail via SMTP Gmail, puis ecrit `etat.json` et `offres.json`.
+  Les offres d'autres employeurs, filtrees plus severement, vont dans la section
+  « A regarder ».
 - `index.html` : page de suivi des candidatures servie par GitHub Pages. Elle lit
   `offres.json` et garde statuts et notes dans le `localStorage` du navigateur.
 
@@ -22,7 +26,7 @@ memes filtres. Ne jamais journaliser ni committer ces identifiants.
 La boite des alertes des sites carrieres (`ALERTES_ADRESSE`,
 `ALERTES_MOT_DE_PASSE`) est lue en IMAP en lecture seule par
 `offres_alertes` ; ne jamais y ajouter d'ecriture (marquer lu, supprimer).
-Les sources muettes sont signalees en tete du mail (`pannes`).
+Les sources muettes sont signalees en fin de mail (`pannes`).
 
 Marin veut un outil sans gestion manuelle : il lit le mail et postule, rien
 d'autre. Ne jamais proposer de modifier le code sans son feu vert explicite :
@@ -37,7 +41,6 @@ reintroduire.
 ```
 python test_filtres.py          rejoue les cas de test des filtres
 python veille.py --test         passage complet sans mail ni ecriture de fichier
-python veille.py --force-mail   envoie meme s'il n'y a rien de neuf
 ```
 
 Sous Windows, installer aussi `tzdata` (`pip install tzdata`) : sans lui,
