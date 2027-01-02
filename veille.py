@@ -25,6 +25,7 @@ import hashlib
 import html as _html
 import imaplib
 import json
+import math
 import os
 import re
 import smtplib
@@ -44,6 +45,8 @@ from email.utils import formatdate, make_msgid, parsedate_to_datetime
 from urllib.parse import parse_qsl, urlencode, urlparse, urlunparse
 
 import requests
+
+import carrieres
 
 # --------------------------------------------------------------------------
 # Reglages
@@ -600,9 +603,62 @@ def secret(nom):
         valeur = valeur[7:].strip()
     return valeur
 
+def distance_km(a, b):
+    """Entre deux (latitude, longitude) proches."""
+    return math.hypot(a[0] - b[0], (a[1] - b[1]) * math.cos(math.radians(b[0]))) * 111.2
+
+def offres_carrieres(nom, code, employeur, lecteur, reperes, deja):
+    """Alternances du site carrieres d'un employeur suivi. La fiche n'est ouverte
+    que pour une annonce jamais vue, recente et proche de Nantes : la liste
+    suffit pour ecarter les autres. Une fiche illisible n'est pas memorisee : elle
+    sera relue au passage suivant, et le mail le dit."""
+    try:
+        annonces = lecteur(telecharger)
+    except carrieres.Panne as e:
+        _raisons[nom] = str(e)
+        return None
+    offres, illisibles = [], 0
+    for a in annonces:
+        commune, date, description = a.get("commune", ""), a.get("date", ""), ""
+        contrat, age = a.get("contrat", ""), _age_jours(date)
+        proche = (not commune or commune_citee(commune, COMMUNES_OK)
+                  or re.search(r"\b44(?:\d{3})?\b|loire", sans_accents(commune)))
+        if code + "|" + a["ref"] not in deja and proche and (age is None or age <= AGE_MAX_JOURS):
+            html = telecharger(a["url"])
+            if html is None:
+                illisibles += 1
+                continue
+            fiche = analyser_fiche(html, a["url"])
+            texte = texte_brut(re.sub(r"<(script|style)\b.*?</\1>", " ", html, flags=re.S | re.I))
+            utile = carrieres.entre(texte, reperes) if reperes else texte
+            description = fiche["description"] or utile
+            contrat = contrat or fiche["contrat"]
+            if reperes:
+                lieu = carrieres.commune_de(texte)
+                connue = commune_citee(lieu, COMMUNES_OK)    # sans les mots qui suivent la ville
+                commune = connue.title() if connue else lieu or commune
+                position = carrieres.position_de(html)
+                if not lieu and position and distance_km(position, NANTES_GPS) <= RAYON_KM:
+                    commune = "Nantes ou proche, %s" % commune
+            elif not commune_citee(commune, COMMUNES_OK):
+                commune = fiche["commune"] or commune
+            if a.get("sans_date"):
+                m = re.search(r"Publiée? le ?:? ?(\d\d/\d\d/\d{4})", texte)
+                date = carrieres.date_jma(m.group(1)) if m else datetime.now(PARIS).strftime("%Y-%m-%d")
+            m = re.search(r"Date de début de diffusion (\d\d/\d\d/\d{4})", texte)
+            if m:                    # la liste d'Enedis donne la derniere modification
+                date = carrieres.date_jma(m.group(1))
+            date = date or fiche["date"]
+        offres.append((a["ref"], fiche_api(a["url"], a["titre"], [employeur, a.get("entite")],
+                                           commune, date, contrat, description)))
+    if illisibles:
+        _raisons[nom] = pluriel(illisibles, "offre") + " près de Nantes impossible%s à ouvrir" % ("s" if illisibles > 1 else "")
+    return offres
+
 def sources_api(deja=None):
-    """Renvoie [(groupe du bilan, site, offres)] pour chaque API configuree et
-    pour la boite des alertes ; offres vaut None si la source n'a pas repondu."""
+    """Renvoie [(groupe du bilan, site, offres)] pour chaque API configuree, pour
+    la boite des alertes et pour les sites carrieres ; offres vaut None si la
+    source n'a pas repondu."""
     deja = deja if deja is not None else {}
     appels = []
     if secret("LBA_CLE"):
@@ -613,6 +669,8 @@ def sources_api(deja=None):
     if secret("ALERTES_ADRESSE") and secret("ALERTES_MOT_DE_PASSE"):
         appels.append(("Alertes mail", "MAIL", offres_alertes,
                        (secret("ALERTES_ADRESSE"), secret("ALERTES_MOT_DE_PASSE"), deja)))
+    for site in carrieres.SITES:
+        appels.append((site[0], site[1], offres_carrieres, site + (deja,)))
     sortie = []
     for groupe, site, fonction, args in appels:
         try:
@@ -937,6 +995,12 @@ def contient_mot(texte, mots):
             return m
     return None
 
+def commune_citee(texte, communes):
+    """contient_mot pour une commune : « ST HERBLAIN » est Saint-Herblain, et
+    « parties prenantes » ne cite pas Nantes."""
+    t = re.sub(r"(?<=[a-z])nantes", "", sans_accents(texte))
+    return contient_mot(t, communes) or contient_mot(re.sub(r"\bst(e?)\b\.?[ -]+", r"saint\1 ", t), communes)
+
 class Chrono:
     def __init__(self, budget):
         self.debut = time.time()
@@ -984,13 +1048,19 @@ _refus = {}                       # site -> acces refuses de suite
 def site_de(url):
     return (urlparse(url).hostname or "").lower()
 
-def telecharger(url):
+def telecharger(url, corps=None):
+    """Le texte de la page, ou None. Avec `corps`, une requete JSON, comme celles
+    que les pages de resultats de certains sites carrieres envoient elles-memes."""
     affiche = url.split("?")[0]      # sans parametres : le journal est public
     if not autorise(url):
         log("  robots.txt interdit : %s" % affiche)
         return None
     try:
-        r = requests.get(url, headers=ENTETES, timeout=TIMEOUT)
+        if corps:
+            r = requests.post(url, json=corps, timeout=TIMEOUT,
+                              headers=dict(ENTETES, **{"X-Requested-With": "XMLHttpRequest"}))
+        else:
+            r = requests.get(url, headers=ENTETES, timeout=TIMEOUT)
         time.sleep(DELAI_ENTRE_REQUETES)
         if r.status_code in (401, 403, 429):
             _refus[site_de(url)] = _refus.get(site_de(url), 0) + 1
@@ -1259,14 +1329,14 @@ def verifier(fiche):
         return None, "contrat ecarte (%s)" % stage
 
     lieu = fiche["commune"] or ""
-    hors = contient_mot(lieu, COMMUNES_KO) or contient_mot(titre, COMMUNES_KO)
+    hors = commune_citee(lieu, COMMUNES_KO) or commune_citee(titre, COMMUNES_KO)
     if hors:
         return None, "commune trop loin (%s)" % hors
-    ici = contient_mot(lieu, COMMUNES_OK) or contient_mot(titre, COMMUNES_OK)
+    ici = commune_citee(lieu, COMMUNES_OK) or commune_citee(titre, COMMUNES_OK)
     if not ici:
-        ici = contient_mot(fiche["description"][:1500], COMMUNES_OK)
+        ici = commune_citee(fiche["description"][:1500], COMMUNES_OK)
     if not ici:
-        ici = contient_mot(fiche.get("texte", "")[:3000], COMMUNES_OK)
+        ici = commune_citee(fiche.get("texte", "")[:3000], COMMUNES_OK)
     if not ici:
         return None, "commune hors Nantes (%s)" % (lieu.strip() or "non precisee")
 
@@ -1575,9 +1645,13 @@ def rediger(offres, rappels, stats, url_suivi, pannes, jour):
         liste(rappels, False)
 
     titre("Sources")
-    for nom, n in stats["sources"].items():
-        if nom not in pannes:
+    lues = [(nom, n) for nom, n in stats["sources"].items() if nom not in pannes]
+    for nom, n in lues:
+        if not nom.startswith("Site "):
             phrase("%s : %s" % (nom, pluriel(n, "annonce lue")))
+    sites = ["%s %d" % (nom[5:], n) for nom, n in lues if nom.startswith("Site ")]
+    if sites:
+        phrase("Alternances lues sur les sites des employeurs : %s" % ", ".join(sites))
     for nom in sorted(pannes):
         phrase("Sans réponse : %s (%s)" % (nom, pannes[nom]))
     if stats["reportees"]:
@@ -1686,9 +1760,12 @@ def passage(test=False, attendre=False):
         if offres is None:
             pannes[groupe] = _raisons.get(groupe, "pas de réponse lisible")
             continue
-        if not offres and site != "MAIL":
-            # une boite d'alertes vide est un jour sans alerte, pas une panne
+        if not offres and site in ("LBA", "FT"):
+            # une boite d'alertes vide est un jour sans alerte, pas une panne, et
+            # les sites carrieres verifient eux-memes le compteur affiche
             pannes[groupe] = "aucune annonce reçue"
+        elif groupe in _raisons:     # liste lue, mais des fiches n'ont pas repondu
+            pannes[groupe] = _raisons[groupe]
         stats["pages"] += 1
         refs = [ref for ref, _ in offres]
         stats["sources"][groupe] = len(refs)

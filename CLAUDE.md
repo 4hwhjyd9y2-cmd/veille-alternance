@@ -3,7 +3,7 @@
 ## Le projet
 
 Veille d'offres d'alternance ingenieur a Nantes pour Marin, eleve ingenieur au
-Cnam. Deux pieces, sans serveur ni IA a l'execution :
+Cnam. Trois pieces, sans serveur ni IA a l'execution :
 
 - `veille.py` : execute chaque jour par GitHub Actions
   (`.github/workflows/veille.yml`). Une tache planifiee Claude lance le workflow
@@ -15,6 +15,9 @@ Cnam. Deux pieces, sans serveur ni IA a l'execution :
   domaine), envoie un mail via SMTP Gmail, puis ecrit `etat.json` et `offres.json`.
   Les offres d'autres employeurs, filtrees plus severement, vont dans la section
   « A regarder ».
+- `carrieres.py` : un lecteur par site carrieres d'employeur, appele par
+  `offres_carrieres`. Un lecteur compare le nombre d'offres lues au compteur du
+  site et leve `Panne` si la page a change, jamais une liste vide par defaut.
 - `index.html` : page de suivi des candidatures servie par GitHub Pages. Elle lit
   `offres.json` et garde statuts et notes dans le `localStorage` du navigateur.
 

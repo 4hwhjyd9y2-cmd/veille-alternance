@@ -51,7 +51,7 @@ ete choisis en partant de Nantes : grands employeurs installes dans la zone,
 avec des postes d'ingenieur dans les memes domaines et des avantages proches.
 Idex est plus petit que les autres (5 000 a 10 000 salaries) mais affiche
 13e mois et prime de vacances. Idex et Vaillant Group sont inconnus de Jobijoba :
-Idex est lu sur HelloWork et La bonne alternance, Saunier Duval sur Jobijoba. Les filiales
+Idex est lu sur HelloWork et La bonne alternance, Saunier Duval sur Jobijoba et sur son site. Les filiales
 sont declarees nommement dans le code, parce que les annonces sortent presque
 toujours au nom de la filiale : Omexom, Citeos, Cegelec et Actemium pour VINCI,
 Dalkia, Enedis et EDF Renouvelables pour EDF, Equans, Axima, Ineo et Colas pour Bouygues,
@@ -74,6 +74,7 @@ GitHub Actions (un seul passage par jour)
         |-- lit  75 pages de liste Jobijoba (18 employeurs et leurs filiales)
         |-- lit  20 pages de liste HelloWork (listes Nantes et pages entreprise)
         |-- interroge les API La bonne alternance et France Travail, si leurs secrets existent
+        |-- lit les sites carrieres de dix employeurs (carrieres.py)
         |-- lit la boite des alertes mail, en lecture seule, si ses secrets existent
         |-- lit  chaque fiche jamais vue, et son bloc JSON-LD JobPosting
         |-- filtre : employeur, contrat, lieu, date, metier, niveau, domaine
@@ -149,6 +150,19 @@ une ecole ni une agence (`EMPLOYEURS_KO`, `EMPLOYEURS_KO_AUTRES`,
 `MOTS_EMPLOYEUR_KO`). `DOMAINE_KO_AUTRES` ecarte l'informatique et le digital. Ces offres portent le groupe
 `AUTRE_EMPLOYEUR` dans `offres.json` et une etiquette sur la page de suivi.
 
+**Les sites carrieres.** `carrieres.py` contient un lecteur par site : SPIE,
+VINCI, Veolia, Bouygues (avec Equans et Colas), Enedis, NaTran, RTE, SNCF, ENGIE
+(avec GRDF) et Saunier Duval. Chacun lit la liste des alternances, de la region
+quand le site sait filtrer, sinon de toute la France, et compare le nombre lu au
+compteur affiche. Un ecart, un filtre ignore ou une page changee leve `Panne` :
+le mail dit « Sans reponse » plutot que « rien de neuf ». `offres_carrieres`
+n'ouvre ensuite la fiche que des annonces jamais vues, recentes et proches de
+Nantes, puis les memes filtres et le meme anti-doublon s'appliquent. Une fiche
+qui ne s'ouvre pas est signalee dans le mail et relue au passage suivant. Ces sites
+sont lus avant Jobijoba : le lien du mail mene donc d'abord au site officiel.
+Les adresses choisies sont permises par les `robots.txt`. Pour ajouter un site,
+ecrire un lecteur et une ligne dans `SITES`.
+
 **La boite des alertes.** Les alertes mail des sites carrieres des groupes,
 et celles de LinkedIn par transfert, arrivent a une adresse Gmail dediee.
 Le script la lit en IMAP, en lecture seule (`BODY.PEEK`, boite ouverte en
@@ -194,7 +208,8 @@ uniquement dans le navigateur.
 
 | Fichier | Role |
 |---|---|
-| `veille.py` | tout le scan et l'envoi du mail, environ 860 lignes, une seule dependance : `requests` |
+| `veille.py` | tout le scan et l'envoi du mail, une seule dependance : `requests` |
+| `carrieres.py` | les lecteurs des sites carrieres, un par site |
 | `.github/workflows/veille.yml` | la planification, les secrets, le commit automatique |
 | `index.html` | la page de suivi, autonome, sans dependance a part deux polices Google |
 | `offres.json` | les offres retenues, ecrit par le script, lu par la page |
@@ -431,6 +446,8 @@ erreurs.
 | « dans le but de » pris pour un BUT, « Bac +5 » non reconnu | mots compares sans tenir compte de la tournure ni des espaces | `texte_de_niveau` |
 | Alternances d'ingenieur ecartees pour leur seul employeur (methanisation a Bouguenais, charge d'affaires energie a Nantes) | les dix-huit groupes etaient le seul perimetre | section « A regarder » |
 | Impossible de savoir d'ou venait une offre ecartee | le journal ne nommait pas la source | `[SOURCE]` sur chaque ligne, et pour une alerte l'expediteur, le sujet et le lien sans parametres |
+| Commune jugee nantaise a cause de « parties prenantes » | « nantes » etait cherche n'importe ou dans la description | `commune_citee`, qui lit aussi « ST HERBLAIN » |
+| Un site carrieres qui renomme un contrat ou une region aurait affiche zero offre sans alerte | ces sites repondent « 0 » a un filtre inconnu | zero offre sur toute la France ou toute la region leve `Panne` |
 
 ---
 
@@ -527,13 +544,11 @@ chaque annonce retenue, et chaque annonce ecartee avec son motif en clair.
 - **HelloWork, premiere page seulement.** Le `robots.txt` interdit la
   pagination. Un jour ou plus de vingt offres sortent sur une meme liste, les
   plus anciennes de la journee peuvent echapper au passage.
-- **Les marques de VINCI Energies sont mal relayees.** Omexom, Cegelec et
-  Actemium publient surtout sur le site carrieres de VINCI, dont le
-  `robots.txt` interdit l'exploration automatique. Leurs pages Jobijoba sont
-  souvent vides ou inconnues, et HelloWork les eclate en dizaines d'entites
-  locales ; seule Actemium Loire Ocean est suivie. Une annonce Omexom qui ne passe pas par
-  Jobijoba echappe donc a la veille : pour ces marques, l'alerte mail du site
-  VINCI reste le complement le plus sur.
+- **Cinq employeurs sans site lisible.** Airbus, Naval Group, GE Vernova et le
+  site propre d'Equans refusent les lectures automatiques, et le site d'EDF
+  oublie les alternances d'EDF SA. Ils restent suivis par Jobijoba, La bonne
+  alternance et leurs alertes mail ; les offres d'Equans sont aussi sur le site
+  de Bouygues. Eiffage, Idex, Suez et ArcelorMittal n'ont pas de lecteur.
 - **Un jour de decalage possible** avec les sites employeurs.
 - **Les offres sans date sont perdues.** Choix delibere apres l'incident de
   l'annonce de 2024.
