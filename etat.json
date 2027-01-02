@@ -1,6 +1,6 @@
 {
  "dernier_mail": "2026-12-31",
- "dernier_passage": "2027-01-01",
+ "dernier_passage": "2027-01-02",
  "pannes": {
   "Hellowork": "2026-12-31",
   "La bonne alternance": "2026-12-31"
@@ -3736,10 +3736,6 @@
    "le": "2026-10-01",
    "motif": "employeur hors perimetre (Adecco)"
   },
-  "JOBIJOBA_AIRBUS|54/e4cb6d47f4be96a4a65e487bf37859b7": {
-   "le": "2026-09-29",
-   "motif": "employeur hors perimetre (inconnu)"
-  },
   "JOBIJOBA_AIRBUS|54/f82dedc7fec919d5da094ab3ea5130e5": {
    "le": "2026-10-03",
    "motif": "employeur hors perimetre (Manpower)"
@@ -4751,6 +4747,10 @@
   "JOBIJOBA|54/edce39cf1d7ea3da9469a1fb161fe28f": {
    "le": "2026-10-29",
    "motif": "fonction support (finance)"
+  },
+  "JOBIJOBA|54/ee0aacd5fd0ce0b50d084de5f237ff04": {
+   "le": "2027-01-02",
+   "motif": "employeur hors perimetre (inconnu)"
   },
   "JOBIJOBA|54/ee3e8183fdbb0f82a6900a473a8d16f1": {
    "le": "2026-10-29",
